@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Perancangan POL 2027</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans (Modern iOS-like Typography) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      /* Latar belakang Putrajaya (Jambatan Seri Wawasan / Putrajaya) dengan gradient lembut */
+      background:
+        linear-gradient(135deg, rgba(15, 23, 42, 0.55) 0%, rgba(30, 58, 138, 0.35) 50%, rgba(15, 23, 42, 0.65) 100%),
+        url('https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=1920&q=85');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      min-height: 100vh;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* Gaya Glassmorphism Ala iOS */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.62);
+      backdrop-filter: blur(16px) saturate(150%);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    .glass-input {
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .glass-input:focus {
+      background: rgba(255, 255, 255, 0.98);
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+      outline: none;
+    }
+
+    /* Segmented Control (Tab iOS) */
+    .segmented-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Animasi lembut */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-row {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+
+    /* Scrollbar halus */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.2); }
+    ::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, 0.25); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(15, 23, 42, 0.4); }
+
+    /* Gaya cetakan untuk simpan PDF */
+    @media print {
+      body { background: white !important; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      .glass-panel { box-shadow: none !important; border: none !important; background: white !important; }
+    }
+  </style>
+</head>
+<body class="py-8 px-4 sm:px-6 lg:px-8 flex flex-col items-center">
+
+  <!-- Bekas Utama -->
+  <div class="w-full max-w-5xl no-print">
+
+    <!-- Identiti Rasmi: Jata Negara & Nama Bahagian -->
+    <div class="flex flex-col items-center text-center mb-5">
+      <img
+        src="https://upload.wikimedia.org/wikipedia/commons/2/26/Coat_of_arms_of_Malaysia.svg"
+        onerror="this.onerror=null; this.src='https://placehold.co/96x76/transparent/FFFFFF?text=JATA+NEGARA';"
+        alt="Jata Negara Malaysia"
+        class="h-20 sm:h-24 w-auto drop-shadow-lg mb-2.5 select-none"
+      >
+      <p class="font-display text-xs sm:text-sm md:text-base font-extrabold tracking-widest uppercase text-white drop-shadow-md max-w-3xl leading-snug">
+        BAHAGIAN KABINET, PERLEMBAGAAN DAN PERHUBUNGAN ANTARA KERAJAAN
+      </p>
+    </div>
+
+    <!-- Header Glass -->
+    <header class="glass-panel rounded-3xl p-6 sm:p-8 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-600/15 text-rose-800 border border-rose-600/30 text-xs font-bold tracking-wide mb-2.5">
+          <i data-lucide="calendar-check-2" class="w-3.5 h-3.5 text-rose-600"></i>
+          TARIKH TUTUP: 6 JANUARI 2027 (RABU), 6:00 PETANG
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          Portal Perancangan POL 2027
+        </h1>
+      </div>
+
+      <!-- Segmented Control Mod (Baru / Semak & Edit) -->
+      <div class="bg-slate-900/10 p-1 rounded-2xl inline-flex self-start sm:self-center shrink-0">
+        <button id="tab-new" type="button" onclick="switchMode('new')" class="segmented-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 transition-all flex items-center gap-1.5">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          Borang Baharu
+        </button>
+        <button id="tab-edit" type="button" onclick="switchMode('update')" class="segmented-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 transition-all flex items-center gap-1.5">
+          <i data-lucide="edit-3" class="w-4 h-4"></i>
+          Semak / Edit
+        </button>
+      </div>
+    </header>
+
+    <!-- Panel Borang Utama -->
+    <main class="glass-panel rounded-3xl p-6 sm:p-8">
+      <form id="polForm" onsubmit="handleSubmit(event)">
+
+        <!-- Bahagian 1: Maklumat Seksyen, Unit & Pengisi -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div>
+            <label for="seksyen" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Seksyen</label>
+            <select id="seksyen" required onchange="populateUnits()" class="glass-input w-full rounded-2xl px-4 py-3 text-sm font-medium text-slate-900">
+              <option value="">-- Pilih Seksyen --</option>
+              <option value="Seksyen Hal Ehwal Kabinet">Seksyen Hal Ehwal Kabinet</option>
+              <option value="Seksyen Hal Ehwal Perhubungan Antara Kerajaan">Seksyen Hal Ehwal Perhubungan Antara Kerajaan</option>
+              <option value="Seksyen Hal Ehwal Perlembagaan dan Parlimen">Seksyen Hal Ehwal Perlembagaan dan Parlimen</option>
+              <option value="Seksyen Korporat dan Inovasi">Seksyen Korporat dan Inovasi</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="unit" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Unit</label>
+            <select id="unit" required disabled onchange="handleUnitChange()" class="glass-input w-full rounded-2xl px-4 py-3 text-sm font-medium text-slate-900 disabled:opacity-60 disabled:cursor-not-allowed">
+              <option value="">-- Pilih Seksyen Dahulu --</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="namaPengisi" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Nama Pentadbir / Pengisi</label>
+            <input type="text" id="namaPengisi" required placeholder="Contoh: Ahmad bin Ali" class="glass-input w-full rounded-2xl px-4 py-3 text-sm font-medium text-slate-900 placeholder:text-slate-400">
+          </div>
+        </div>
+
+        <!-- Notis khas mod Semak / Edit -->
+        <div id="editNotice" class="hidden mb-5 p-4 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-start gap-3">
+          <i data-lucide="info" class="w-5 h-5 text-amber-700 shrink-0 mt-0.5"></i>
+          <div class="text-xs sm:text-sm text-amber-900">
+            <span class="font-bold">Mod Semak &amp; Kemaskini:</span>
+            <span id="editNoticeText">Sila pilih Seksyen dan Unit di atas untuk memuat turun rekod terdahulu dari Google Sheets.</span>
+          </div>
+        </div>
+
+        <!-- Bahagian 2: Senarai Program Dinamik -->
+        <div class="mb-4 flex items-center justify-between gap-3 flex-wrap">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="layers" class="w-5 h-5 text-blue-600"></i>
+            Senarai Perancangan POL
+          </h2>
+
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnReloadData" onclick="fetchExistingData()" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/80 hover:bg-white text-slate-700 border border-slate-300/70 text-xs font-semibold shadow-sm transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              Muat Semula Data
+            </button>
+            <button type="button" onclick="addRow()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-md shadow-blue-600/25 transition active:scale-95">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              Tambah Baris
+            </button>
+          </div>
+        </div>
+
+        <!-- Bekas Baris Input -->
+        <div id="rowsContainer" class="space-y-3 mb-6">
+          <!-- Baris dijana melalui JavaScript -->
+        </div>
+
+        <!-- Ringkasan Jumlah & Butang Hantar -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="flex items-center gap-6">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Jumlah Program</p>
+              <p id="summaryCount" class="text-2xl font-extrabold text-slate-900">1</p>
+            </div>
+            <div class="h-10 w-px bg-slate-300/70"></div>
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Jumlah Anggaran Kos</p>
+              <p id="summaryTotal" class="text-2xl font-extrabold text-blue-700">RM 0.00</p>
+            </div>
+          </div>
+
+          <button type="submit" id="btnSubmit" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-slate-900 hover:bg-blue-700 text-white text-sm font-bold shadow-xl shadow-slate-900/20 transition active:scale-95">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span id="btnSubmitText">Hantar Perancangan POL</span>
+          </button>
+        </div>
+
+      </form>
+    </main>
+
+    <!-- Footer kecil & Butang Admin -->
+    <footer class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 px-2">
+      <p class="text-xs text-white/90 font-medium drop-shadow">
+        &copy; 2027 Portal Perancangan Pelan Operasi Latihan (POL) &bull; Unit Sumber Manusia
+      </p>
+      <button type="button" onclick="openAdminModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900/75 hover:bg-slate-900 text-white text-xs font-semibold backdrop-blur-md border border-white/25 shadow-lg transition">
+        <i data-lucide="shield-check" class="w-4 h-4"></i>
+        Panel Admin
+      </button>
+    </footer>
+  </div>
+
+  <!-- Modal / Popup Kata Laluan Admin -->
+  <div id="adminLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 sm:p-7 shadow-2xl border border-white/80">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="lock" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">Akses Admin</h3>
+            <p class="text-xs text-slate-600">Masukkan kata laluan untuk meneruskan.</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAdminLoginModal()" class="p-1.5 rounded-xl hover:bg-slate-200/70 text-slate-500 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form onsubmit="verifyAdminPassword(event)" class="space-y-3">
+        <div>
+          <label for="adminPasswordInput" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Kata Laluan</label>
+          <input type="password" id="adminPasswordInput" required placeholder="Masukkan kata laluan..." class="glass-input w-full rounded-2xl px-4 py-3 text-sm font-medium text-slate-900 placeholder:text-slate-400">
+          <p id="adminLoginError" class="hidden text-xs font-semibold text-rose-600 mt-1.5">Kata laluan tidak tepat. Sila cuba lagi.</p>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAdminLoginModal()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition">
+            Batal
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold shadow transition">
+            Log Masuk
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal / Popup Panel Admin -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="glass-panel rounded-3xl max-w-5xl w-full p-6 sm:p-8 max-h-[90vh] flex flex-col shadow-2xl border border-white/80">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="shield-check" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h3 class="text-xl font-extrabold text-slate-900">Panel Admin &bull; Status Penghantaran POL 2027</h3>
+            <p class="text-xs sm:text-sm text-slate-600">Semak unit yang telah menghantar perancangan serta muat turun keseluruhan rekod.</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAdminModal()" class="p-2 rounded-xl hover:bg-slate-200/70 text-slate-500 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Ringkasan Status 7 Unit -->
+      <div id="adminUnitStatusGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 mb-4"></div>
+
+      <!-- Penapis & Butang Muat Turun -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div class="flex items-center gap-2">
+          <label for="adminUnitFilter" class="text-xs font-semibold text-slate-700">Tapis Unit:</label>
+          <select id="adminUnitFilter" onchange="renderAdminTable()" class="glass-input rounded-xl px-3 py-2 text-xs font-medium text-slate-900">
+            <option value="ALL">Semua Unit</option>
+            <option value="Unit K">Unit K</option>
+            <option value="Unit H">Unit H</option>
+            <option value="Unit M">Unit M</option>
+            <option value="Unit UP">Unit UP</option>
+            <option value="Unit L">Unit L</option>
+            <option value="Unit J">Unit J</option>
+            <option value="Unit IO">Unit IO</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="fetchAdminOverview()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            Muat Semula
+          </button>
+          <button type="button" onclick="downloadAdminCSV()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            Muat Turun CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Jadual Senarai Rekod Admin -->
+      <div class="overflow-auto flex-1 rounded-2xl border border-slate-200/80 bg-white/85">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-900 text-white font-semibold sticky top-0">
+            <tr>
+              <th class="p-3 text-center">#</th>
+              <th class="p-3">Unit</th>
+              <th class="p-3">Kategori</th>
+              <th class="p-3">Nama Aktiviti / Program</th>
+              <th class="p-3 text-right">Kos (RM)</th>
+              <th class="p-3 text-center">Bulan</th>
+              <th class="p-3">Pengisi</th>
+              <th class="p-3">Catatan</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody" class="divide-y divide-slate-200/70 text-slate-800">
+            <tr>
+              <td colspan="8" class="p-6 text-center text-slate-500">Memuatkan data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal / Popup Kejayaan & Muat Turun Simpanan -->
+  <div id="successModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="glass-panel rounded-3xl max-w-2xl w-full p-6 sm:p-8 max-h-[90vh] flex flex-col shadow-2xl border border-white/80">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-700 flex items-center justify-center shrink-0">
+            <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+          </div>
+          <div>
+            <h3 class="text-xl font-extrabold text-slate-900">Berjaya Dihantar!</h3>
+            <p id="modalSubtitle" class="text-xs sm:text-sm text-slate-600">Rekod POL anda telah selamat disimpan ke pangkalan data.</p>
+          </div>
+        </div>
+        <button onclick="closeModal()" class="p-2 rounded-xl hover:bg-slate-200/70 text-slate-500 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Ringkasan jadual yang dihantar -->
+      <div class="overflow-y-auto flex-1 my-3 rounded-2xl border border-slate-200/80 bg-white/80">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-100 text-slate-700 font-semibold sticky top-0">
+            <tr>
+              <th class="p-3">#</th>
+              <th class="p-3">Kategori</th>
+              <th class="p-3">Nama Program</th>
+              <th class="p-3 text-right">Kos (RM)</th>
+              <th class="p-3 text-center">Bulan</th>
+            </tr>
+          </thead>
+          <tbody id="modalTableBody" class="divide-y divide-slate-200/60 text-slate-800"></tbody>
+        </table>
+      </div>
+
+      <!-- Butang Muat Turun / Simpan -->
+      <div class="flex flex-wrap items-center justify-end gap-3 mt-4 pt-3 border-t border-slate-300/60">
+        <button type="button" onclick="downloadCSV()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow transition">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+          Muat Turun CSV (Excel)
+        </button>
+        <button type="button" onclick="printReceipt()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow transition">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          Simpan PDF / Cetak
+        </button>
+        <button type="button" onclick="closeModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay Loading Glass -->
+  <div id="loadingOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm">
+    <div class="glass-panel rounded-2xl px-6 py-5 flex items-center gap-3.5 shadow-xl">
+      <div class="w-6 h-6 border-3 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+      <span id="loadingText" class="text-sm font-semibold text-slate-800">Memproses data...</span>
+    </div>
+  </div>
+
+  <!-- Kawasan Khas untuk Cetakan PDF -->
+  <div id="printArea" class="hidden print-only p-8 text-slate-900"></div>
+
+  <script>
+    // URL Web App Google Apps Script
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzAN0XcXg8tvgUNYEldvSqUtJeTfmMZebhj4w4-HnxLkrGxxLpu2hIcuP9yYeFNCl66/exec';
+
+    // Pemetaan rasmi 4 Seksyen -> 7 Unit
+    const SECTION_UNITS = {
+      'Seksyen Hal Ehwal Kabinet': ['Unit K'],
+      'Seksyen Hal Ehwal Perhubungan Antara Kerajaan': ['Unit H', 'Unit M'],
+      'Seksyen Hal Ehwal Perlembagaan dan Parlimen': ['Unit UP', 'Unit L'],
+      'Seksyen Korporat dan Inovasi': ['Unit J', 'Unit IO']
+    };
+
+    const CATEGORIES = ['Mesyuarat', 'Bengkel', 'Kursus', 'Latihan', 'Program', 'Lain-lain'];
+    const MONTHS = [
+      'Januari 2027', 'Februari 2027', 'Mac 2027', 'April 2027',
+      'Mei 2027', 'Jun 2027', 'Julai 2027', 'Ogos 2027',
+      'September 2027', 'Oktober 2027', 'November 2027', 'Disember 2027'
+    ];
+
+    let currentMode = 'new'; // 'new' atau 'update'
+    let lastSavedResponse = null;
+
+    // Inisialisasi ikon Lucide & 1 baris permulaan
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      addRow();
+    });
+
+    function populateUnits() {
+      const seksyen = document.getElementById('seksyen').value;
+      const unitSelect = document.getElementById('unit');
+      unitSelect.innerHTML = '<option value="">-- Pilih Unit --</option>';
+
+      if (seksyen && SECTION_UNITS[seksyen]) {
+        unitSelect.disabled = false;
+        SECTION_UNITS[seksyen].forEach(u => {
+          const opt = document.createElement('option');
+          opt.value = u;
+          opt.textContent = u;
+          unitSelect.appendChild(opt);
+        });
+      } else {
+        unitSelect.disabled = true;
+      }
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById('tab-new').classList.toggle('active', mode === 'new');
+      document.getElementById('tab-edit').classList.toggle('active', mode === 'update');
+
+      const notice = document.getElementById('editNotice');
+      const btnText = document.getElementById('btnSubmitText');
+      const btnReload = document.getElementById('btnReloadData');
+
+      if (mode === 'update') {
+        notice.classList.remove('hidden');
+        btnText.textContent = 'Simpan Kemaskini Unit';
+        const unit = document.getElementById('unit').value;
+        if (unit) {
+          btnReload.classList.remove('hidden');
+          fetchExistingData();
+        }
+      } else {
+        notice.classList.add('hidden');
+        btnReload.classList.add('hidden');
+        btnText.textContent = 'Hantar Perancangan POL';
+        resetRows();
+      }
+    }
+
+    function handleUnitChange() {
+      const unit = document.getElementById('unit').value;
+      if (currentMode === 'update' && unit) {
+        document.getElementById('btnReloadData').classList.remove('hidden');
+        fetchExistingData();
+      }
+    }
+
+    function fetchExistingData() {
+      const unit = document.getElementById('unit').value;
+      if (!unit) return;
+
+      showLoading(`Memuat turun rekod sedia ada bagi ${unit}...`);
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(res => {
+            hideLoading();
+            if (!res.success) {
+              alert('Ralat memuat turun data: ' + res.error);
+              return;
+            }
+            const noticeText = document.getElementById('editNoticeText');
+            const container = document.getElementById('rowsContainer');
+            container.innerHTML = '';
+
+            if (res.lastNamaPengisi) {
+              document.getElementById('namaPengisi').value = res.lastNamaPengisi;
+            }
+
+            if (res.items.length === 0) {
+              noticeText.textContent = `Tiada rekod terdahulu ditemui bagi ${unit}. Anda boleh mula menambah program baharu.`;
+              addRow();
+            } else {
+              noticeText.textContent = `${res.items.length} rekod sedia ada bagi ${unit} telah dimuatkan. Sebarang perubahan yang disimpan akan menggantikan senarai lama unit ini.`;
+              res.items.forEach(item => addRow(item));
+            }
+            updateSummary();
+          })
+          .withFailureHandler(err => {
+            hideLoading();
+            alert('Gagal menyambung ke Google Sheets: ' + err.message);
+          })
+          .getUnitData(unit);
+      } else if (GAS_API_URL && !GAS_API_URL.includes('GANTI_DENGAN_ID_DEPLOYMENT_ANDA')) {
+        fetch(`${GAS_API_URL}?action=getUnitData&unit=${encodeURIComponent(unit)}`)
+          .then(r => r.json())
+          .then(res => {
+            hideLoading();
+            if (!res.success) {
+              alert('Ralat memuat turun data: ' + res.error);
+              return;
+            }
+            const noticeText = document.getElementById('editNoticeText');
+            const container = document.getElementById('rowsContainer');
+            container.innerHTML = '';
+
+            if (res.lastNamaPengisi) {
+              document.getElementById('namaPengisi').value = res.lastNamaPengisi;
+            }
+
+            if (res.items.length === 0) {
+              noticeText.textContent = `Tiada rekod terdahulu ditemui bagi ${unit}. Anda boleh mula menambah program baharu.`;
+              addRow();
+            } else {
+              noticeText.textContent = `${res.items.length} rekod sedia ada bagi ${unit} telah dimuatkan. Sebarang perubahan yang disimpan akan menggantikan senarai lama unit ini.`;
+              res.items.forEach(item => addRow(item));
+            }
+            updateSummary();
+          })
+          .catch(err => {
+            hideLoading();
+            alert('Gagal menyambung ke API Google Sheets: ' + err.message);
+          });
+      } else {
+        // Mod pratonton tempatan (tanpa Apps Script / belum set GAS_API_URL)
+        setTimeout(() => {
+          hideLoading();
+          document.getElementById('editNoticeText').textContent = 'Pratonton tempatan aktif. Sila masukkan URL Web App Google Apps Script pada pemboleh ubah GAS_API_URL.';
+        }, 500);
+      }
+    }
+
+    function resetRows() {
+      document.getElementById('rowsContainer').innerHTML = '';
+      addRow();
+      updateSummary();
+    }
+
+    function addRow(data = null) {
+      const container = document.getElementById('rowsContainer');
+      const rowId = 'row_' + Math.random().toString(36).substr(2, 9);
+
+      const div = document.createElement('div');
+      div.id = rowId;
+      div.className = 'pol-row glass-card rounded-2xl p-4 animate-row relative border border-white/80';
+      div.dataset.recordId = (data && data.id) ? data.id : '';
+
+      const catOptions = CATEGORIES.map(c => `<option value="${c}" ${data && data.kategori === c ? 'selected' : ''}>${c}</option>`).join('');
+      const monthOptions = MONTHS.map(m => `<option value="${m}" ${data && data.bulan === m ? 'selected' : ''}>${m}</option>`).join('');
+      const formattedKos = data && data.kos !== undefined && data.kos !== '' ? formatCurrencyDisplay(data.kos) : '';
+
+      div.innerHTML = `
+        <div class="space-y-3">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+            <div class="md:col-span-2">
+              <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Kategori</label>
+              <select class="field-kategori glass-input w-full rounded-xl px-3 py-2.5 text-xs font-medium text-slate-900">
+                ${catOptions}
+              </select>
+            </div>
+
+            <div class="md:col-span-5">
+              <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Nama Aktiviti / Program *</label>
+              <input type="text" required value="${data ? escapeHtml(data.namaAktiviti) : ''}" placeholder="Contoh: Bengkel Pengurusan Dasar" class="field-nama glass-input w-full rounded-xl px-3 py-2.5 text-xs font-medium text-slate-900 placeholder:text-slate-400">
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Anggaran Kos (RM) *</label>
+              <input type="text" inputmode="decimal" required oninput="handleCurrencyInput(this)" onblur="finalizeCurrencyInput(this)" value="${formattedKos}" placeholder="Contoh: 10,000" class="field-kos glass-input w-full rounded-xl px-3 py-2.5 text-xs font-semibold text-blue-900 placeholder:text-slate-400">
+            </div>
+
+            <div class="md:col-span-3 flex items-end gap-2">
+              <div class="flex-1">
+                <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Bulan Pelaksanaan</label>
+                <select class="field-bulan glass-input w-full rounded-xl px-3 py-2.5 text-xs font-medium text-slate-900">
+                  ${monthOptions}
+                </select>
+              </div>
+              <button type="button" onclick="removeRow('${rowId}')" title="Buang baris" class="mb-0.5 p-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500 hover:text-white text-rose-600 transition shrink-0">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full">
+            <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Catatan</label>
+            <textarea rows="2" placeholder="Masukkan catatan tambahan di sini (jika ada)..." class="field-catatan glass-input w-full rounded-xl px-3 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-400 resize-y">${data ? escapeHtml(data.catatan) : ''}</textarea>
+          </div>
+        </div>
+      `;
+
+      container.appendChild(div);
+      lucide.createIcons();
+      updateSummary();
+    }
+
+    function parseCurrencyValue(val) {
+      const cleaned = String(val || '').replace(/[^0-9.]/g, '');
+      return parseFloat(cleaned) || 0;
+    }
+
+    function formatCurrencyDisplay(num) {
+      const n = Number(num);
+      if (isNaN(n) || n === 0) return '';
+      return n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    }
+
+    function handleCurrencyInput(input) {
+      let raw = input.value.replace(/[^0-9.]/g, '');
+      const parts = raw.split('.');
+      if (parts.length > 2) {
+        raw = parts[0] + '.' + parts.slice(1).join('');
+      }
+      const [intPart, decPart] = raw.split('.');
+      const formattedInt = intPart ? Number(intPart).toLocaleString('en-US') : '';
+      input.value = decPart !== undefined ? `${formattedInt}.${decPart.slice(0, 2)}` : formattedInt;
+      updateSummary();
+    }
+
+    function finalizeCurrencyInput(input) {
+      if (!input.value.trim()) {
+        updateSummary();
+        return;
+      }
+      const num = parseCurrencyValue(input.value);
+      input.value = num.toLocaleString('en-US', { maximumFractionDigits: 2 });
+      updateSummary();
+    }
+
+    function removeRow(id) {
+      const rows = document.querySelectorAll('.pol-row');
+      if (rows.length <= 1) {
+        return; // Kekalkan sekurang-kurangnya 1 baris
+      }
+      const el = document.getElementById(id);
+      if (el) el.remove();
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const rows = document.querySelectorAll('.pol-row');
+      let total = 0;
+      rows.forEach(row => {
+        const val = parseCurrencyValue(row.querySelector('.field-kos').value);
+        total += val;
+      });
+      document.getElementById('summaryCount').textContent = rows.length;
+      document.getElementById('summaryTotal').textContent = 'RM ' + total.toLocaleString('ms-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+
+      const seksyen = document.getElementById('seksyen').value;
+      const unit = document.getElementById('unit').value;
+      const namaPengisi = document.getElementById('namaPengisi').value.trim();
+
+      if (!seksyen || !unit || !namaPengisi) {
+        return;
+      }
+
+      const items = [];
+      document.querySelectorAll('.pol-row').forEach(row => {
+        items.push({
+          id: row.dataset.recordId || '',
+          kategori: row.querySelector('.field-kategori').value,
+          namaAktiviti: row.querySelector('.field-nama').value.trim(),
+          kos: parseCurrencyValue(row.querySelector('.field-kos').value),
+          bulan: row.querySelector('.field-bulan').value,
+          catatan: row.querySelector('.field-catatan').value.trim()
+        });
+      });
+
+      const payload = {
+        seksyen,
+        unit,
+        namaPengisi,
+        mode: currentMode,
+        items
+      };
+
+      showLoading('Maklumat yang dihantar sedang disimpan.');
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(res => {
+            hideLoading();
+            if (!res.success) {
+              alert('Gagal menyimpan data: ' + res.error);
+              return;
+            }
+            lastSavedResponse = res;
+            showSuccessModal(res);
+          })
+          .withFailureHandler(err => {
+            hideLoading();
+            alert('Ralat sistem: ' + err.message);
+          })
+          .savePolData(payload);
+      } else if (GAS_API_URL && !GAS_API_URL.includes('GANTI_DENGAN_ID_DEPLOYMENT_ANDA')) {
+        // Gunakan Content-Type text/plain untuk elak ralat CORS preflight di Apps Script
+        fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        })
+          .then(r => r.json())
+          .then(res => {
+            hideLoading();
+            if (!res.success) {
+              alert('Gagal menyimpan data: ' + res.error);
+              return;
+            }
+            lastSavedResponse = res;
+            showSuccessModal(res);
+          })
+          .catch(err => {
+            hideLoading();
+            alert('Ralat menyambung ke API Google Sheets: ' + err.message);
+          });
+      } else {
+        // Simulasi untuk pratonton UI
+        setTimeout(() => {
+          hideLoading();
+          const mockRes = {
+            success: true,
+            timestamp: new Date().toLocaleString('ms-MY'),
+            seksyen,
+            unit,
+            namaPengisi,
+            savedItems: items.map((it, idx) => ({ ...it, id: 'PREVIEW-' + (idx + 1) }))
+          };
+          lastSavedResponse = mockRes;
+          showSuccessModal(mockRes);
+        }, 700);
+      }
+    }
+
+    function showSuccessModal(res) {
+      document.getElementById('modalSubtitle').textContent = `${res.savedItems.length} program bagi ${res.unit} telah berjaya direkodkan pada ${res.timestamp}.`;
+
+      const tbody = document.getElementById('modalTableBody');
+      tbody.innerHTML = res.savedItems.map((it, idx) => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-medium">${idx + 1}</td>
+          <td class="p-3">${escapeHtml(it.kategori)}</td>
+          <td class="p-3 font-medium text-slate-900">${escapeHtml(it.namaAktiviti)}</td>
+          <td class="p-3 text-right font-semibold">${Number(it.kos).toLocaleString('ms-MY', { minimumFractionDigits: 2 })}</td>
+          <td class="p-3 text-center">${escapeHtml(it.bulan)}</td>
+        </tr>
+      `).join('');
+
+      const modal = document.getElementById('successModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('successModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Muat turun simpanan sebagai CSV (boleh dibuka terus dalam Excel)
+    function downloadCSV() {
+      if (!lastSavedResponse) return;
+      const headers = ['Bil', 'ID Rekod', 'Seksyen', 'Unit', 'Nama Pengisi', 'Kategori', 'Nama Aktiviti', 'Anggaran Kos (RM)', 'Bulan Pelaksanaan', 'Catatan'];
+      const rows = lastSavedResponse.savedItems.map((it, idx) => [
+        idx + 1,
+        it.id,
+        lastSavedResponse.seksyen,
+        lastSavedResponse.unit,
+        lastSavedResponse.namaPengisi,
+        it.kategori,
+        it.namaAktiviti,
+        Number(it.kos).toFixed(2),
+        it.bulan,
+        it.catatan || '-'
+      ]);
+
+      const csvContent = [headers, ...rows]
+        .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `POL2027_${lastSavedResponse.unit.replace(/\s+/g, '_')}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Cetak / Simpan sebagai PDF
+    function printReceipt() {
+      if (!lastSavedResponse) return;
+      const total = lastSavedResponse.savedItems.reduce((sum, it) => sum + Number(it.kos || 0), 0);
+
+      const printArea = document.getElementById('printArea');
+      printArea.innerHTML = `
+        <h2 style="font-size:20px; font-weight:bold; margin-bottom:4px;">SALINAN REKOD PERANCANGAN POL TAHUN 2027</h2>
+        <p style="font-size:12px; color:#475569; margin-bottom:16px;">Tarikh Hantar: ${lastSavedResponse.timestamp}</p>
+        <table style="width:100%; font-size:12px; margin-bottom:16px; border-collapse:collapse;">
+          <tr><td style="padding:4px 0; width:140px;"><strong>Seksyen:</strong></td><td>${escapeHtml(lastSavedResponse.seksyen)}</td></tr>
+          <tr><td style="padding:4px 0;"><strong>Unit:</strong></td><td>${escapeHtml(lastSavedResponse.unit)}</td></tr>
+          <tr><td style="padding:4px 0;"><strong>Nama Pengisi:</strong></td><td>${escapeHtml(lastSavedResponse.namaPengisi)}</td></tr>
+        </table>
+        <table style="width:100%; border-collapse:collapse; font-size:11px; border:1px solid #94a3b8;">
+          <thead>
+            <tr style="background:#0f172a; color:#ffffff;">
+              <th style="padding:8px; border:1px solid #94a3b8; text-align:center;">Bil</th>
+              <th style="padding:8px; border:1px solid #94a3b8; text-align:center;">Kategori</th>
+              <th style="padding:8px; border:1px solid #94a3b8; text-align:left;">Nama Aktiviti / Program</th>
+              <th style="padding:8px; border:1px solid #94a3b8; text-align:right;">Anggaran Kos (RM)</th>
+              <th style="padding:8px; border:1px solid #94a3b8; text-align:center;">Bulan</th>
+              <th style="padding:8px; border:1px solid #94a3b8; text-align:center;">Catatan</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${lastSavedResponse.savedItems.map((it, i) => `
+              <tr>
+                <td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${i + 1}</td>
+                <td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${escapeHtml(it.kategori)}</td>
+                <td style="padding:6px; border:1px solid #cbd5e1;">${escapeHtml(it.namaAktiviti)}</td>
+                <td style="padding:6px; border:1px solid #cbd5e1; text-align:right;">${Number(it.kos).toLocaleString('ms-MY', { minimumFractionDigits: 2 })}</td>
+                <td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${escapeHtml(it.bulan)}</td>
+                <td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${escapeHtml(it.catatan || '-')}</td>
+              </tr>
+            `).join('')}
+            <tr style="background:#f1f5f9; font-weight:bold;">
+              <td colspan="3" style="padding:8px; border:1px solid #94a3b8; text-align:right;">JUMLAH KESELURUHAN</td>
+              <td style="padding:8px; border:1px solid #94a3b8; text-align:right;">RM ${total.toLocaleString('ms-MY', { minimumFractionDigits: 2 })}</td>
+              <td colspan="2" style="border:1px solid #94a3b8;"></td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+      window.print();
+    }
+
+    function showLoading(text) {
+      document.getElementById('loadingText').textContent = text;
+      const ov = document.getElementById('loadingOverlay');
+      ov.classList.remove('hidden');
+      ov.classList.add('flex');
+    }
+
+    function hideLoading() {
+      const ov = document.getElementById('loadingOverlay');
+      ov.classList.add('hidden');
+      ov.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // FUNGSI PANEL ADMIN
+    // =========================================================================
+    const ALL_UNITS = ['Unit K', 'Unit H', 'Unit M', 'Unit UP', 'Unit L', 'Unit J', 'Unit IO'];
+    let adminOverviewData = null;
+    const ADMIN_PASSWORD = 'pol2027';
+
+    function ensureAdminUnitFilterOptions() {
+      const filterSelect = document.getElementById('adminUnitFilter');
+      if (!filterSelect) return;
+      const currentVal = filterSelect.value || 'ALL';
+      filterSelect.innerHTML = '<option value="ALL">Semua Unit</option>' +
+        ALL_UNITS.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+      filterSelect.value = ALL_UNITS.includes(currentVal) ? currentVal : 'ALL';
+    }
+
+    function openAdminModal() {
+      const loginModal = document.getElementById('adminLoginModal');
+      const passwordInput = document.getElementById('adminPasswordInput');
+      const errorEl = document.getElementById('adminLoginError');
+      if (passwordInput) passwordInput.value = '';
+      if (errorEl) errorEl.classList.add('hidden');
+      loginModal.classList.remove('hidden');
+      loginModal.classList.add('flex');
+      lucide.createIcons();
+      setTimeout(() => {
+        if (passwordInput) passwordInput.focus();
+      }, 100);
+    }
+
+    function closeAdminLoginModal() {
+      const loginModal = document.getElementById('adminLoginModal');
+      loginModal.classList.add('hidden');
+      loginModal.classList.remove('flex');
+    }
+
+    function verifyAdminPassword(e) {
+      e.preventDefault();
+      const input = document.getElementById('adminPasswordInput').value;
+      const errorEl = document.getElementById('adminLoginError');
+      if (input === ADMIN_PASSWORD) {
+        closeAdminLoginModal();
+        const modal = document.getElementById('adminModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        ensureAdminUnitFilterOptions();
+        lucide.createIcons();
+        fetchAdminOverview();
+      } else {
+        errorEl.classList.remove('hidden');
+      }
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById('adminModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function fetchAdminOverview() {
+      const tbody = document.getElementById('adminTableBody');
+      tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-500">Sedang memuat turun data semua unit...</td></tr>';
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(res => {
+            if (!res) {
+              tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-rose-600">Tiada respons diterima daripada Google Apps Script. Sila pastikan anda sudah Deploy versi baharu.</td></tr>';
+              return;
+            }
+            if (!res.success) {
+              tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-rose-600">Ralat: ${escapeHtml(res.error)}</td></tr>`;
+              return;
+            }
+            adminOverviewData = res;
+            renderAdminSummaryAndFilter();
+            renderAdminTable();
+          })
+          .withFailureHandler(err => {
+            tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-rose-600">Gagal menyambung ke server: ${escapeHtml(err.message)}</td></tr>`;
+          })
+          .getAdminOverview();
+      } else if (GAS_API_URL && !GAS_API_URL.includes('GANTI_DENGAN_ID_DEPLOYMENT_ANDA')) {
+        fetch(`${GAS_API_URL}?action=getAdminOverview`)
+          .then(r => r.json())
+          .then(res => {
+            if (!res || !res.success) {
+              tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-rose-600">Ralat: ${escapeHtml(res ? res.error : 'Tiada respons')}</td></tr>`;
+              return;
+            }
+            adminOverviewData = res;
+            renderAdminSummaryAndFilter();
+            renderAdminTable();
+          })
+          .catch(err => {
+            tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-rose-600">Gagal menyambung ke API server: ${escapeHtml(err.message)}</td></tr>`;
+          });
+      } else {
+        // Simulasi untuk pratonton tempatan
+        setTimeout(() => {
+          adminOverviewData = {
+            success: true,
+            unitStatuses: ALL_UNITS.map((u, idx) => ({
+              unit: u,
+              submitted: idx < 2,
+              count: idx < 2 ? 1 : 0,
+              totalKos: idx === 0 ? 5000 : (idx === 1 ? 10000 : 0),
+              lastUpdated: idx < 2 ? new Date().toLocaleString('ms-MY') : '-'
+            })),
+            allItems: [
+              {
+                id: 'DEMO-1',
+                tarikh: new Date().toLocaleString('ms-MY'),
+                seksyen: 'Seksyen Hal Ehwal Kabinet',
+                unit: 'Unit K',
+                namaPengisi: 'Contoh Pengisi 1',
+                kategori: 'Bengkel',
+                namaAktiviti: 'Bengkel Pemantapan Dasar (Pratonton)',
+                kos: 5000,
+                bulan: 'Mac 2027',
+                catatan: 'Data contoh pratonton tempatan'
+              },
+              {
+                id: 'DEMO-2',
+                tarikh: new Date().toLocaleString('ms-MY'),
+                seksyen: 'Seksyen Hal Ehwal Perhubungan Antara Kerajaan',
+                unit: 'Unit H',
+                namaPengisi: 'Contoh Pengisi 2',
+                kategori: 'Kursus',
+                namaAktiviti: 'Kursus Kepimpinan Strategik (Pratonton)',
+                kos: 10000,
+                bulan: 'Jun 2027',
+                catatan: '-'
+              }
+            ]
+          };
+          renderAdminSummaryAndFilter();
+          renderAdminTable();
+        }, 400);
+      }
+    }
+
+    function renderAdminSummaryAndFilter() {
+      const grid = document.getElementById('adminUnitStatusGrid');
+      if (!grid || !adminOverviewData) return;
+
+      grid.innerHTML = adminOverviewData.unitStatuses.map(st => {
+        const badgeClass = st.submitted
+          ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-900'
+          : 'bg-rose-500/10 border-rose-500/30 text-rose-800';
+        const statusText = st.submitted ? `${st.count} rekod` : 'Belum hantar';
+        return `
+          <div class="rounded-2xl border p-2.5 text-center ${badgeClass}">
+            <p class="text-xs font-extrabold">${escapeHtml(st.unit)}</p>
+            <p class="text-[11px] font-semibold mt-0.5">${statusText}</p>
+            <p class="text-[10px] opacity-80">RM ${Number(st.totalKos || 0).toLocaleString('ms-MY', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</p>
+          </div>
+        `;
+      }).join('');
+
+      ensureAdminUnitFilterOptions();
+    }
+
+    function renderAdminTable() {
+      const tbody = document.getElementById('adminTableBody');
+      if (!tbody) return;
+      if (!adminOverviewData || !adminOverviewData.allItems) {
+        tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-500">Tiada data ditemui.</td></tr>';
+        return;
+      }
+
+      const filterUnit = document.getElementById('adminUnitFilter').value || 'ALL';
+      const filtered = filterUnit === 'ALL'
+        ? adminOverviewData.allItems
+        : adminOverviewData.allItems.filter(it => it.unit === filterUnit);
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-500">Tiada rekod bagi unit yang dipilih.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((it, idx) => `
+        <tr class="hover:bg-slate-50/90">
+          <td class="p-3 text-center font-medium">${idx + 1}</td>
+          <td class="p-3 font-semibold whitespace-nowrap">${escapeHtml(it.unit)}</td>
+          <td class="p-3 whitespace-nowrap">${escapeHtml(it.kategori)}</td>
+          <td class="p-3 font-medium text-slate-900">${escapeHtml(it.namaAktiviti)}</td>
+          <td class="p-3 text-right font-semibold whitespace-nowrap">${Number(it.kos || 0).toLocaleString('ms-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+          <td class="p-3 text-center whitespace-nowrap">${escapeHtml(it.bulan)}</td>
+          <td class="p-3 whitespace-nowrap">${escapeHtml(it.namaPengisi)}</td>
+          <td class="p-3 text-slate-600">${escapeHtml(it.catatan || '-')}</td>
+        </tr>
+      `).join('');
+    }
+
+    function downloadAdminCSV() {
+      if (!adminOverviewData || !adminOverviewData.allItems || adminOverviewData.allItems.length === 0) {
+        return;
+      }
+
+      const filterUnit = document.getElementById('adminUnitFilter').value || 'ALL';
+      const filtered = filterUnit === 'ALL'
+        ? adminOverviewData.allItems
+        : adminOverviewData.allItems.filter(it => it.unit === filterUnit);
+
+      const headers = ['Bil', 'ID Rekod', 'Tarikh Kemaskini', 'Seksyen', 'Unit', 'Nama Pengisi', 'Kategori', 'Nama Aktiviti / Program', 'Anggaran Kos (RM)', 'Bulan Pelaksanaan', 'Catatan'];
+      const rows = filtered.map((it, idx) => [
+        idx + 1,
+        it.id,
+        it.tarikh,
+        it.seksyen,
+        it.unit,
+        it.namaPengisi,
+        it.kategori,
+        it.namaAktiviti,
+        Number(it.kos || 0).toFixed(2),
+        it.bulan,
+        it.catatan || '-'
+      ]);
+
+      const csvContent = [headers, ...rows]
+        .map(row => row.map(cell => `"${String(cell || '').replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      const suffix = filterUnit === 'ALL' ? 'SEMUA_UNIT' : filterUnit.replace(/\s+/g, '_');
+      link.setAttribute('download', `POL2027_ADMIN_${suffix}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function escapeHtml(text) {
+      if (text === null || text === undefined) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
