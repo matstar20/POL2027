@@ -146,7 +146,7 @@
       <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Emel Rasmi</label>
-          <input type="email" id="loginEmail" required placeholder="nama@jpm.gov.my" class="glass-input w-full rounded-2xl px-4 py-3 text-sm text-slate-900">
+          <input type="email" id="loginEmail" required placeholder="nama@kabinet.gov.my" class="glass-input w-full rounded-2xl px-4 py-3 text-sm text-slate-900">
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Kata Laluan</label>
@@ -166,7 +166,7 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Emel Rasmi</label>
-          <input type="email" id="regEmail" required placeholder="nama@jpm.gov.my" class="glass-input w-full rounded-2xl px-4 py-2.5 text-sm text-slate-900">
+          <input type="email" id="regEmail" required placeholder="nama@kabinet.gov.my" class="glass-input w-full rounded-2xl px-4 py-2.5 text-sm text-slate-900">
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Unit *</label>
@@ -602,132 +602,33 @@
     const MONTH_NAMES = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
     const WEEKS = ['Minggu 1', 'Minggu 2', 'Minggu 3', 'Minggu 4'];
     const STATUS_LIST = ['Dalam Perancangan', 'Sedang Berjalan', 'Selesai', 'Ditunda', 'Batal'];
+    const UNIT_COLORS = {
+      'Unit K': { border: 'border-l-4 border-l-blue-600', badge: 'bg-blue-100 text-blue-800', dot: 'bg-blue-600' },
+      'Unit H': { border: 'border-l-4 border-l-emerald-600', badge: 'bg-emerald-100 text-emerald-800', dot: 'bg-emerald-600' },
+      'Unit M': { border: 'border-l-4 border-l-amber-500', badge: 'bg-amber-100 text-amber-800', dot: 'bg-amber-500' },
+      'Unit UP': { border: 'border-l-4 border-l-purple-600', badge: 'bg-purple-100 text-purple-800', dot: 'bg-purple-600' },
+      'Unit L': { border: 'border-l-4 border-l-rose-600', badge: 'bg-rose-100 text-rose-800', dot: 'bg-rose-600' },
+      'Unit J': { border: 'border-l-4 border-l-cyan-600', badge: 'bg-cyan-100 text-cyan-800', dot: 'bg-cyan-600' },
+      'Unit IO': { border: 'border-l-4 border-l-indigo-600', badge: 'bg-indigo-100 text-indigo-800', dot: 'bg-indigo-600' }
+    };
     const ADMIN_PASSWORD = 'pol2027';
 
-    let currentMode = 'new';
-    let currentUser = null;
-    let lastSavedResponse = null;
-    let adminOverviewData = null;
-    let currentAdminUnitFilter = 'ALL';
-    let currentSavedUnitItems = [];
-    let editingRecordId = '';
-    let moduleSettings = { cadangan: true, pemantauan: true, takwim: true };
-
-    document.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
-      populateFilterDropdowns();
-      addRow();
-      fetchModuleSettings();
-      restoreSession();
-    });
-
-    function showToast(msg, type = 'info') {
-      const box = document.getElementById('toastBox');
-      box.textContent = msg;
-      box.className = 'fixed bottom-5 right-5 z-[60] max-w-sm rounded-2xl px-4 py-3 text-xs font-semibold text-white shadow-xl transition-all ' +
-        (type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-slate-900');
-      box.classList.remove('hidden');
-      setTimeout(() => box.classList.add('hidden'), 3500);
+    function getMonthOrder(bulanStr) {
+      const name = String(bulanStr || '').trim().split(' ')[0];
+      const idx = MONTH_NAMES.indexOf(name);
+      return idx === -1 ? 99 : idx;
     }
 
-    function getSectionByUnit(unit) {
-      for (const [sec, units] of Object.entries(SECTION_UNITS)) {
-        if (units.includes(unit)) return sec;
-      }
-      return '';
+    function getWeekOrder(mingguStr) {
+      const idx = WEEKS.indexOf(String(mingguStr || '').trim());
+      return idx === -1 ? 99 : idx;
     }
 
-    function populateFilterDropdowns() {
-      const admFilter = document.getElementById('adminUnitFilter');
-      const opts = '<option value="ALL">Semua Unit</option>' + ALL_UNITS.map(u => `<option value="${u}">${u}</option>`).join('');
-      if (admFilter) admFilter.innerHTML = opts;
-    }
-
-    // =========================================================================
-    // LOG MASUK & DAFTAR AKAUN
-    // =========================================================================
-    function switchAuthTab(tab) {
-      document.getElementById('authTabLogin').classList.toggle('active', tab === 'login');
-      document.getElementById('authTabRegister').classList.toggle('active', tab === 'register');
-      document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
-      document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
-    }
-
-    function restoreSession() {
-      try {
-        const saved = localStorage.getItem('pol_bkpp_user');
-        if (saved) {
-          currentUser = JSON.parse(saved);
-          enterPortal();
-        }
-      } catch (e) {}
-    }
-
-    function enterPortal() {
-      document.getElementById('authSection').classList.add('hidden');
-      document.getElementById('portalSection').classList.remove('hidden');
-
-      const userUnit = (currentUser && currentUser.unit && ALL_UNITS.includes(currentUser.unit)) ? currentUser.unit : '';
-      const userSeksyen = getSectionByUnit(userUnit);
-
-      document.getElementById('welcomeUserName').textContent = (currentUser && currentUser.nama) ? currentUser.nama : 'Pengguna';
-      document.getElementById('welcomeUserUnitBadge').textContent = userUnit ? `${userUnit} • ${userSeksyen}` : 'Unit belum ditetapkan';
-      document.getElementById('monitorUnitBadge').textContent = userUnit ? `Unit: ${userUnit}` : 'Unit: -';
-
-      applyModuleSettingsUI();
-
-      // Hanya papar Kad Selamat Datang dan 3 Kad KPI utama terlebih dahulu
-      ['viewCadangan', 'viewPemantauan', 'viewTakwim'].forEach(id => {
-        document.getElementById(id).classList.add('hidden');
-      });
-      ['kpiCardCadangan', 'kpiCardPemantauan', 'kpiCardTakwim'].forEach(id => {
-        document.getElementById(id).classList.remove('ring-4', 'ring-blue-500/30', 'ring-emerald-500/30', 'ring-indigo-500/30');
-      });
-      lucide.createIcons();
-    }
-
-    function handleLogout() {
-      localStorage.removeItem('pol_bkpp_user');
-      currentUser = null;
-      document.getElementById('portalSection').classList.add('hidden');
-      document.getElementById('authSection').classList.remove('hidden');
-      showToast('Anda telah log keluar.');
-    }
-
-    function callApiPost(payload, onSuccess, onError) {
-      fetch(GAS_API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      })
-        .then(r => r.json())
-        .then(onSuccess)
-        .catch(onError);
-    }
-
-    function handleLogin(e) {
-      e.preventDefault();
-      const emel = document.getElementById('loginEmail').value.trim();
-      const password = document.getElementById('loginPassword').value;
-      const errEl = document.getElementById('loginError');
-      errEl.classList.add('hidden');
-      showLoading('Mengesahkan log masuk...');
-
-      callApiPost({ action: 'loginUser', emel, password }, res => {
-        hideLoading();
-        if (!res || !res.success) {
-          errEl.textContent = (res && res.error) ? res.error : 'Log masuk gagal.';
-          errEl.classList.remove('hidden');
-          return;
-        }
-        currentUser = res.user;
-        localStorage.setItem('pol_bkpp_user', JSON.stringify(currentUser));
-        enterPortal();
-        showToast('Selamat datang ke Portal POL BKPP JPM!', 'success');
-      }, err => {
-        hideLoading();
-        errEl.textContent = 'Gagal menyambung ke server: ' + err.message;
-        errEl.classList.remove('hidden');
+    function sortByExecutionDate(list) {
+      return [...list].sort((a, b) => {
+        const mDiff = getMonthOrder(a.bulan) - getMonthOrder(b.bulan);
+        if (mDiff !== 0) return mDiff;
+        return getWeekOrder(a.minggu) - getWeekOrder(b.minggu);
       });
     }
 
@@ -942,7 +843,7 @@
             listContainer.innerHTML = `<p class="text-xs text-rose-600 text-center py-6">Ralat: ${escapeHtml(res ? res.error : 'Gagal memuat turun data')}</p>`;
             return;
           }
-          const items = (res.items || []).filter(it => String(it.tahun || '2027') === String(yearFilter));
+          const items = sortByExecutionDate((res.items || []).filter(it => String(it.tahun || '2027') === String(yearFilter)));
           currentSavedUnitItems = items;
           const sumKos = items.reduce((acc, it) => acc + (parseFloat(it.kos) || 0), 0);
 
@@ -1243,30 +1144,43 @@
         return;
       }
       const userUnit = (currentUser && currentUser.unit) ? currentUser.unit : '';
-      const approved = adminOverviewData.allItems.filter(it =>
+      const approved = sortByExecutionDate(adminOverviewData.allItems.filter(it =>
         it.statusPengesahan === 'Disahkan' && it.unit === userUnit
-      );
+      ));
 
       if (approved.length === 0) {
         container.innerHTML = `<p class="text-sm text-slate-500 text-center py-8">Tiada program berstatus Disahkan bagi ${escapeHtml(userUnit || 'unit anda')} buat masa ini.</p>`;
         return;
       }
 
-      container.innerHTML = approved.map(it => `
-        <div class="glass-card rounded-2xl p-4 border border-emerald-200/80 space-y-3">
+      const totalDiluluskan = approved.reduce((sum, it) => sum + (parseFloat(it.kosDiluluskan) || 0), 0);
+      const totalKosSebenar = approved.reduce((sum, it) => sum + (parseFloat(it.kosSebenar) || 0), 0);
+
+      const cardsHtml = approved.map(it => {
+        const isDone = it.status === 'Selesai';
+        const statusValue = (it.status && STATUS_LIST.includes(it.status)) ? it.status : '';
+        return `
+        <div class="glass-card rounded-2xl p-4 border ${isDone ? 'bg-emerald-50/90 border-emerald-400' : 'border-emerald-200/80'} space-y-3">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
               <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold">${escapeHtml(it.unit)}</span>
               <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold ml-1">Diluluskan: RM ${Number(it.kosDiluluskan || 0).toLocaleString('ms-MY', { minimumFractionDigits: 2 })}</span>
+              ${isDone ? '<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold ml-1">Selesai</span>' : ''}
               <h3 class="text-sm font-extrabold text-slate-900 mt-1.5">${escapeHtml(it.namaAktiviti)}</h3>
               <p class="text-xs text-slate-600">${escapeHtml(it.bulan)} (${escapeHtml(it.minggu)}) &bull; ${escapeHtml(it.kategori)}</p>
+            </div>
+            <div class="text-left sm:text-right">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 border border-slate-200 text-[10px] font-semibold text-slate-600">
+                Progres disimpan pada: <strong class="text-slate-900">${escapeHtml(it.tarikh || '-')}</strong>
+              </span>
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
             <div>
               <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Status Program</label>
               <select id="mon_status_${it.id}" class="glass-input w-full rounded-xl px-3 py-2 text-xs font-medium">
-                ${STATUS_LIST.map(s => `<option value="${s}" ${it.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                <option value="" ${statusValue === '' ? 'selected' : ''}>-- Pilih Status --</option>
+                ${STATUS_LIST.map(s => `<option value="${s}" ${statusValue === s ? 'selected' : ''}>${s}</option>`).join('')}
               </select>
             </div>
             <div>
@@ -1287,15 +1201,36 @@
             <input type="text" id="mon_catatan_${it.id}" value="${escapeHtml(it.catatan || '')}" placeholder="Catatan kemajuan terkini..." class="glass-input w-full rounded-xl px-3 py-2 text-xs">
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
+
+      const summaryHtml = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          <div class="rounded-2xl bg-slate-900 text-white p-4 flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Jumlah Kos Diluluskan</span>
+            <span class="text-lg font-extrabold">RM ${totalDiluluskan.toLocaleString('ms-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+          </div>
+          <div class="rounded-2xl bg-emerald-600 text-white p-4 flex items-center justify-between shadow-lg shadow-emerald-600/20">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-100">Jumlah Kos Sebenar Dibelanjakan</span>
+            <span class="text-lg font-extrabold">RM ${totalKosSebenar.toLocaleString('ms-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = cardsHtml + summaryHtml;
     }
 
     function saveMonitoringUpdate(unit, id) {
+      const statusVal = document.getElementById(`mon_status_${id}`).value;
+      if (!statusVal) {
+        showToast('Sila pilih Status Program terlebih dahulu.', 'error');
+        return;
+      }
       const payload = {
         action: 'updateMonitoringItem',
         unit,
         id,
-        status: document.getElementById(`mon_status_${id}`).value,
+        status: statusVal,
         kosSebenar: document.getElementById(`mon_kos_${id}`).value,
         bulanSebenar: document.getElementById(`mon_bulan_${id}`).value,
         catatan: document.getElementById(`mon_catatan_${id}`).value
@@ -1329,45 +1264,57 @@
         it.statusPengesahan === 'Disahkan' && (yearFilter === 'ALL' || String(it.tahun || '2027') === yearFilter)
       );
 
-      if (approved.length === 0) {
-        container.innerHTML = '<p class="col-span-full text-sm text-slate-500 text-center py-8">Belum ada program yang disahkan untuk dipaparkan dalam takwim.</p>';
-        return;
-      }
+      // Legenda warna unit
+      const legendHtml = `
+        <div class="col-span-full flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-white/80 border border-slate-200 mb-1">
+          <span class="text-[11px] font-extrabold text-slate-700 mr-1">Petunjuk Warna Unit:</span>
+          ${ALL_UNITS.map(u => {
+            const c = UNIT_COLORS[u] || { dot: 'bg-slate-500' };
+            return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-[10px] font-bold text-slate-800"><span class="w-2.5 h-2.5 rounded-full ${c.dot}"></span>${u}</span>`;
+          }).join('')}
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-[10px] font-bold text-emerald-900 ml-auto">Shading Hijau = Selesai</span>
+        </div>
+      `;
 
-      const grouped = {};
-      approved.forEach(it => {
-        const key = it.bulan || 'Lain-lain';
-        if (!grouped[key]) grouped[key] = [];
-        grouped[key].push(it);
-      });
-
-      container.innerHTML = Object.entries(grouped).map(([bulan, list]) => {
+      // Papar kesemua 12 bulan (Januari - Disember)
+      const monthsHtml = MONTH_NAMES.map(monthName => {
+        const list = sortByExecutionDate(approved.filter(it => String(it.bulan || '').trim().startsWith(monthName)));
         const weekCounts = {};
         list.forEach(it => { weekCounts[it.minggu] = (weekCounts[it.minggu] || 0) + 1; });
 
         return `
-          <div class="glass-card rounded-2xl p-4 border border-indigo-200/80">
+          <div class="glass-card rounded-2xl p-4 border border-indigo-200/80 flex flex-col">
             <h3 class="text-sm font-extrabold text-indigo-900 border-b border-indigo-200 pb-2 mb-3 flex items-center justify-between">
-              <span>${escapeHtml(bulan)}</span>
-              <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px]">${list.length} program</span>
+              <span>${escapeHtml(monthName)}${yearFilter !== 'ALL' ? ' ' + escapeHtml(yearFilter) : ''}</span>
+              <span class="px-2 py-0.5 rounded-full ${list.length > 0 ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-100 text-slate-500'} text-[10px]">${list.length} program</span>
             </h3>
-            <div class="space-y-2">
-              ${list.map(it => {
-                const overlap = weekCounts[it.minggu] > 1;
-                return `
-                  <div class="p-2.5 rounded-xl bg-white/90 border ${overlap ? 'border-amber-400' : 'border-slate-200'}">
-                    <div class="flex items-center justify-between gap-1 mb-1">
-                      <span class="text-[10px] font-bold text-slate-800">${escapeHtml(it.unit)} &bull; ${escapeHtml(it.minggu)}</span>
-                      ${overlap ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Bertindan</span>' : ''}
-                    </div>
-                    <p class="text-xs font-semibold text-slate-900">${escapeHtml(it.namaAktiviti)}</p>
-                  </div>
-                `;
-              }).join('')}
+            <div class="space-y-2 flex-1">
+              ${list.length === 0
+                ? '<p class="text-[11px] text-slate-400 italic py-4 text-center">Tiada program dijadualkan</p>'
+                : list.map(it => {
+                    const overlap = weekCounts[it.minggu] > 1;
+                    const isDone = it.status === 'Selesai';
+                    const uColor = UNIT_COLORS[it.unit] || { border: 'border-l-4 border-l-slate-400', badge: 'bg-slate-100 text-slate-800' };
+                    return `
+                      <div class="p-2.5 rounded-xl border ${isDone ? 'bg-emerald-100/90 border-emerald-400' : 'bg-white/95 border-slate-200'} ${uColor.border}">
+                        <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
+                          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${uColor.badge}">${escapeHtml(it.unit)}</span>
+                          <span class="text-[10px] font-semibold text-slate-600">${escapeHtml(it.minggu)}</span>
+                        </div>
+                        <p class="text-xs font-semibold text-slate-900 leading-snug">${escapeHtml(it.namaAktiviti)}</p>
+                        <div class="flex flex-wrap items-center gap-1 mt-1.5">
+                          ${isDone ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">Selesai</span>' : ''}
+                          ${overlap ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Bertindan</span>' : ''}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
             </div>
           </div>
         `;
       }).join('');
+
+      container.innerHTML = legendHtml + monthsHtml;
     }
 
     // =========================================================================
