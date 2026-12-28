@@ -613,6 +613,130 @@
     };
     const ADMIN_PASSWORD = 'pol2027';
 
+    // Pemboleh ubah global aplikasi
+    let currentUser = null;
+    let currentMode = 'new';
+    let currentSavedUnitItems = [];
+    let editingRecordId = '';
+    let lastSavedResponse = null;
+    let adminOverviewData = null;
+    let currentAdminUnitFilter = 'ALL';
+    let moduleSettings = { cadangan: true, pemantauan: true, takwim: true };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      resetRows();
+      fetchModuleSettings();
+
+      const saved = localStorage.getItem('pol_bkpp_user');
+      if (saved) {
+        try {
+          currentUser = JSON.parse(saved);
+          if (currentUser && currentUser.emel) {
+            enterPortal();
+          }
+        } catch (err) {
+          localStorage.removeItem('pol_bkpp_user');
+        }
+      }
+    });
+
+    function showToast(message, type = 'info') {
+      const box = document.getElementById('toastBox');
+      if (!box) return;
+      box.textContent = message;
+      box.className = 'fixed bottom-5 right-5 z-[60] max-w-sm rounded-2xl px-4 py-3 text-xs font-semibold text-white shadow-xl transition-all';
+      if (type === 'success') box.classList.add('bg-emerald-600');
+      else if (type === 'error') box.classList.add('bg-rose-600');
+      else box.classList.add('bg-slate-900');
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3500);
+    }
+
+    function getSectionByUnit(unit) {
+      for (const [seksyen, units] of Object.entries(SECTION_UNITS)) {
+        if (units.includes(unit)) return seksyen;
+      }
+      return '';
+    }
+
+    function callApiPost(payload, onSuccess, onError) {
+      fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      })
+        .then(r => r.json())
+        .then(res => { if (onSuccess) onSuccess(res); })
+        .catch(err => { if (onError) onError(err); });
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('authTabLogin').classList.toggle('active', isLogin);
+      document.getElementById('authTabRegister').classList.toggle('active', !isLogin);
+      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+      document.getElementById('loginError').classList.add('hidden');
+      document.getElementById('regError').classList.add('hidden');
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const emel = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const errEl = document.getElementById('loginError');
+      errEl.classList.add('hidden');
+      showLoading('Mengesahkan log masuk anda...');
+
+      callApiPost({ action: 'loginUser', emel, password }, res => {
+        hideLoading();
+        if (!res || !res.success) {
+          errEl.textContent = (res && res.error) ? res.error : 'Log masuk gagal.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        currentUser = res.user;
+        localStorage.setItem('pol_bkpp_user', JSON.stringify(currentUser));
+        enterPortal();
+        showToast('Selamat datang, ' + currentUser.nama + '!', 'success');
+      }, err => {
+        hideLoading();
+        errEl.textContent = 'Gagal menyambung ke server: ' + err.message;
+        errEl.classList.remove('hidden');
+      });
+    }
+
+    function enterPortal() {
+      if (!currentUser) return;
+      document.getElementById('authSection').classList.add('hidden');
+      document.getElementById('portalSection').classList.remove('hidden');
+      document.getElementById('welcomeUserName').textContent = currentUser.nama || 'Pengguna';
+      const unitText = currentUser.unit ? `Unit: ${currentUser.unit}` : 'Unit: -';
+      const badgeEl = document.getElementById('welcomeUserUnitBadge');
+      if (badgeEl) badgeEl.textContent = unitText;
+      const monBadge = document.getElementById('monitorUnitBadge');
+      if (monBadge) monBadge.textContent = unitText;
+
+      ['viewCadangan', 'viewPemantauan', 'viewTakwim'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+      fetchModuleSettings();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function handleLogout() {
+      currentUser = null;
+      localStorage.removeItem('pol_bkpp_user');
+      document.getElementById('portalSection').classList.add('hidden');
+      document.getElementById('authSection').classList.remove('hidden');
+      document.getElementById('loginForm').reset();
+      switchAuthTab('login');
+      showToast('Anda telah log keluar.', 'info');
+    }
+
     function getMonthOrder(bulanStr) {
       const name = String(bulanStr || '').trim().split(' ')[0];
       const idx = MONTH_NAMES.indexOf(name);
