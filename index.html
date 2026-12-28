@@ -430,6 +430,31 @@
         <div class="flex items-center justify-end gap-2 pt-2">
           <button type="button" onclick="closeAdminLoginModal()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold">Batal</button>
           <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold shadow">Log Masuk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL PANEL SUPER ADMIN                                             -->
+  <!-- =================================================================== -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="glass-panel rounded-3xl max-w-6xl w-full p-5 sm:p-7 max-h-[92vh] flex flex-col shadow-2xl border border-white/80">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="shield-check" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Panel Super Admin &bull; Pengesahan &amp; Kelulusan POL</h3>
+            <p class="text-xs text-slate-600">Semak cadangan semua unit, masukkan Kos Diluluskan (RM) dan sahkan supaya masuk ke Takwim POL BKPP.</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAdminModal()" class="p-2 rounded-xl hover:bg-slate-200/70 text-slate-500 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
       <!-- Kawalan Status Modul (Suis ON/OFF oleh Super Admin) -->
       <div class="mb-4 p-3 rounded-2xl bg-slate-900/5 border border-slate-300/60 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2 text-xs font-extrabold text-slate-800">
