@@ -85,7 +85,14 @@
     ::-webkit-scrollbar-thumb:hover { background: rgba(15, 23, 42, 0.4); }
 
     @media print {
-      body { background: white !important; }
+      @page {
+        size: landscape;
+        margin: 12mm;
+      }
+      body {
+        background: white !important;
+        padding: 0 !important;
+      }
       .no-print { display: none !important; }
       .print-only { display: block !important; }
       .glass-panel { box-shadow: none !important; border: none !important; background: white !important; }
@@ -462,25 +469,24 @@
         </button>
       </div>
 
-      <!-- Ringkasan Status 7 Unit -->
-      <div id="adminUnitStatusGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 mb-4"></div>
+      <!-- Ringkasan Status Semua Unit + 7 Unit (Boleh Ditekan) -->
+      <div id="adminUnitStatusGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 mb-4"></div>
 
-      <!-- Penapis & Muat Turun -->
+      <!-- Ringkasan Jumlah Kos & Butang Muat Turun PDF -->
       <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-        <div class="flex items-center gap-2">
-          <label for="adminUnitFilter" class="text-xs font-semibold text-slate-700">Tapis Unit:</label>
-          <select id="adminUnitFilter" onchange="renderAdminTable()" class="glass-input rounded-xl px-3 py-2 text-xs font-medium text-slate-900">
-            <option value="ALL">Semua Unit</option>
-          </select>
+        <div class="flex flex-wrap items-center gap-2.5 text-xs">
+          <span class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold" id="adminActiveUnitLabel">Paparan: Semua Unit</span>
+          <span class="px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-bold" id="adminTotalAnggaran">Anggaran: RM 0.00</span>
+          <span class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold" id="adminTotalDiluluskan">Diluluskan: RM 0.00</span>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="fetchAdminOverview()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
             Muat Semula
           </button>
-          <button type="button" onclick="downloadAdminCSV()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow">
-            <i data-lucide="download" class="w-4 h-4"></i>
-            Muat Turun CSV
+          <button type="button" onclick="downloadAdminPDF()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            Muat Turun PDF
           </button>
         </div>
       </div>
@@ -503,6 +509,7 @@
           <tbody id="adminTableBody" class="divide-y divide-slate-200/70 text-slate-800">
             <tr><td colspan="8" class="p-6 text-center text-slate-500">Memuatkan data...</td></tr>
           </tbody>
+          <tfoot id="adminTableFoot" class="bg-slate-100 font-extrabold text-slate-900 border-t-2 border-slate-300"></tfoot>
         </table>
       </div>
     </div>
@@ -590,6 +597,7 @@
     let currentUser = null;
     let lastSavedResponse = null;
     let adminOverviewData = null;
+    let currentAdminUnitFilter = 'ALL';
     let currentSavedUnitItems = [];
     let editingRecordId = '';
 
@@ -1345,22 +1353,62 @@
     function renderAdminSummary() {
       const grid = document.getElementById('adminUnitStatusGrid');
       if (!grid || !adminOverviewData) return;
-      grid.innerHTML = adminOverviewData.unitStatuses.map(st => `
-        <div class="rounded-2xl border p-2.5 text-center ${st.submitted ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-900' : 'bg-rose-500/10 border-rose-500/30 text-rose-800'}">
-          <p class="text-xs font-extrabold">${escapeHtml(st.unit)}</p>
-          <p class="text-[11px] font-semibold mt-0.5">${st.submitted ? st.count + ' rekod' : 'Belum hantar'}</p>
-        </div>
-      `).join('');
+
+      const totalAll = adminOverviewData.allItems ? adminOverviewData.allItems.length : 0;
+      const allActive = currentAdminUnitFilter === 'ALL' ? 'ring-2 ring-slate-900 ring-offset-1 scale-[1.02]' : 'opacity-85 hover:opacity-100';
+      const allCard = `
+        <button type="button" onclick="selectAdminUnit('ALL')" class="rounded-2xl border p-2.5 text-center transition bg-slate-900 border-slate-800 text-white ${allActive}">
+          <p class="text-xs font-extrabold">Semua Unit</p>
+          <p class="text-[11px] font-semibold mt-0.5">${totalAll} rekod</p>
+        </button>
+      `;
+
+      const unitCards = adminOverviewData.unitStatuses.map(st => {
+        const isSelected = currentAdminUnitFilter === st.unit;
+        const activeClass = isSelected ? 'ring-2 ring-slate-900 ring-offset-1 scale-[1.02]' : 'opacity-90 hover:opacity-100';
+        const colorClass = st.submitted
+          ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-900'
+          : 'bg-rose-500/10 border-rose-500/30 text-rose-800';
+        return `
+          <button type="button" onclick="selectAdminUnit('${escapeHtml(st.unit)}')" class="rounded-2xl border p-2.5 text-center transition ${colorClass} ${activeClass}">
+            <p class="text-xs font-extrabold">${escapeHtml(st.unit)}</p>
+            <p class="text-[11px] font-semibold mt-0.5">${st.submitted ? st.count + ' rekod' : 'Belum hantar'}</p>
+          </button>
+        `;
+      }).join('');
+
+      grid.innerHTML = allCard + unitCards;
+    }
+
+    function selectAdminUnit(unit) {
+      currentAdminUnitFilter = unit || 'ALL';
+      renderAdminSummary();
+      renderAdminTable();
     }
 
     function renderAdminTable() {
       const tbody = document.getElementById('adminTableBody');
+      const tfoot = document.getElementById('adminTableFoot');
       if (!adminOverviewData || !adminOverviewData.allItems) return;
-      const filterUnit = document.getElementById('adminUnitFilter').value || 'ALL';
-      const filtered = filterUnit === 'ALL' ? adminOverviewData.allItems : adminOverviewData.allItems.filter(it => it.unit === filterUnit);
+
+      const filterUnit = currentAdminUnitFilter || 'ALL';
+      const filtered = filterUnit === 'ALL'
+        ? adminOverviewData.allItems
+        : adminOverviewData.allItems.filter(it => it.unit === filterUnit);
+
+      const totalAnggaran = filtered.reduce((sum, it) => sum + (parseFloat(it.kos) || 0), 0);
+      const totalDiluluskan = filtered.reduce((sum, it) => sum + (parseFloat(it.kosDiluluskan) || 0), 0);
+
+      const lblEl = document.getElementById('adminActiveUnitLabel');
+      const angEl = document.getElementById('adminTotalAnggaran');
+      const lulEl = document.getElementById('adminTotalDiluluskan');
+      if (lblEl) lblEl.textContent = `Paparan: ${filterUnit === 'ALL' ? 'Semua Unit' : filterUnit} (${filtered.length} program)`;
+      if (angEl) angEl.textContent = `Anggaran: RM ${totalAnggaran.toLocaleString('ms-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      if (lulEl) lulEl.textContent = `Diluluskan: RM ${totalDiluluskan.toLocaleString('ms-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
       if (filtered.length === 0) {
         tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-500">Tiada rekod bagi unit yang dipilih.</td></tr>';
+        if (tfoot) tfoot.innerHTML = '';
         return;
       }
 
@@ -1387,6 +1435,18 @@
           </tr>
         `;
       }).join('');
+
+      if (tfoot) {
+        tfoot.innerHTML = `
+          <tr>
+            <td colspan="3" class="p-3 text-right uppercase tracking-wide text-[11px]">Jumlah Keseluruhan (${filtered.length} Program)</td>
+            <td class="p-3 text-right whitespace-nowrap text-blue-900">RM ${totalAnggaran.toLocaleString('ms-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+            <td colspan="2" class="p-3 text-center text-[11px] text-slate-500">-</td>
+            <td class="p-3 text-left whitespace-nowrap text-emerald-800">RM ${totalDiluluskan.toLocaleString('ms-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+            <td class="p-3"></td>
+          </tr>
+        `;
+      }
     }
 
     function approveItem(unit, id) {
@@ -1406,65 +1466,86 @@
       });
     }
 
-    function downloadAdminCSV() {
-      if (!adminOverviewData || !adminOverviewData.allItems || adminOverviewData.allItems.length === 0) return;
-      const filterUnit = document.getElementById('adminUnitFilter').value || 'ALL';
-      const filtered = filterUnit === 'ALL' ? adminOverviewData.allItems : adminOverviewData.allItems.filter(it => it.unit === filterUnit);
-      const headers = ['Bil', 'ID Rekod', 'Tahun', 'Unit', 'Nama Pengisi', 'Kategori', 'Nama Aktiviti', 'Anggaran Kos (RM)', 'Kos Diluluskan (RM)', 'Status Pengesahan', 'Bulan', 'Minggu', 'Status Program', 'Kos Sebenar (RM)', 'Catatan'];
-      const rows = filtered.map((it, i) => [i + 1, it.id, it.tahun || '2027', it.unit, it.namaPengisi, it.kategori, it.namaAktiviti, it.kos, it.kosDiluluskan || 0, it.statusPengesahan, it.bulan, it.minggu, it.status, it.kosSebenar || 0, it.catatan || '-']);
-      const csv = [headers, ...rows].map(r => r.map(c => `"${String(c || '').replace(/"/g, '""')}"`).join(',')).join('\n');
-      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `POL_ADMIN_${filterUnit === 'ALL' ? 'SEMUA_UNIT' : filterUnit.replace(/\s+/g, '_')}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    }
+    function downloadAdminPDF() {
+      if (!adminOverviewData || !adminOverviewData.allItems) return;
+      const filterUnit = currentAdminUnitFilter || 'ALL';
+      const filtered = filterUnit === 'ALL'
+        ? adminOverviewData.allItems
+        : adminOverviewData.allItems.filter(it => it.unit === filterUnit);
 
-    // =========================================================================
-    // MODAL KEJAYAAN, CSV & CETAK
-    // =========================================================================
-    function showSuccessModal(res) {
-      document.getElementById('modalSubtitle').textContent = `${res.savedItems.length} program bagi ${res.unit} telah direkodkan pada ${res.timestamp}.`;
-      document.getElementById('modalTableBody').innerHTML = res.savedItems.map((it, idx) => `
-        <tr class="hover:bg-slate-50">
-          <td class="p-3 font-medium">${idx + 1}</td>
-          <td class="p-3">${escapeHtml(it.kategori)}</td>
-          <td class="p-3 font-medium text-slate-900">${escapeHtml(it.namaAktiviti)}</td>
-          <td class="p-3 text-right font-semibold">${Number(it.kos).toLocaleString('ms-MY', { minimumFractionDigits: 2 })}</td>
-          <td class="p-3 text-center">${escapeHtml(it.bulan)}</td>
-        </tr>
-      `).join('');
-      const m = document.getElementById('successModal');
-      m.classList.remove('hidden'); m.classList.add('flex');
-      lucide.createIcons();
-    }
+      if (filtered.length === 0) {
+        showToast('Tiada rekod untuk dimuat turun sebagai PDF.', 'error');
+        return;
+      }
 
-    function closeModal() {
-      const m = document.getElementById('successModal');
-      m.classList.add('hidden'); m.classList.remove('flex');
-    }
+      const totalAnggaran = filtered.reduce((sum, it) => sum + (parseFloat(it.kos) || 0), 0);
+      const totalDiluluskan = filtered.reduce((sum, it) => sum + (parseFloat(it.kosDiluluskan) || 0), 0);
+      const nowStr = new Date().toLocaleString('ms-MY', { dateStyle: 'long', timeStyle: 'short' });
+      const titleLabel = filterUnit === 'ALL' ? 'SEMUA UNIT' : filterUnit.toUpperCase();
 
-    function downloadCSV() {
-      if (!lastSavedResponse) return;
-      const headers = ['Bil', 'ID Rekod', 'Unit', 'Nama Pengisi', 'Kategori', 'Nama Aktiviti', 'Anggaran Kos (RM)', 'Bulan', 'Minggu', 'Catatan'];
-      const rows = lastSavedResponse.savedItems.map((it, i) => [i + 1, it.id, lastSavedResponse.unit, lastSavedResponse.namaPengisi, it.kategori, it.namaAktiviti, it.kos, it.bulan, it.minggu || 'Minggu 1', it.catatan || '-']);
-      const csv = [headers, ...rows].map(r => r.map(c => `"${String(c || '').replace(/"/g, '""')}"`).join(',')).join('\n');
-      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `POL_${lastSavedResponse.unit.replace(/\s+/g, '_')}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    }
+      const printArea = document.getElementById('printArea');
+      printArea.innerHTML = `
+        <div style="font-family: Arial, sans-serif; color: #0f172a;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; border-bottom:3px solid #0f172a; padding-bottom:10px; margin-bottom:14px;">
+            <div>
+              <h1 style="margin:0; font-size:18px; font-weight:800; letter-spacing:0.3px;">LAPORAN PELAN OPERASI LATIHAN (POL) — ${escapeHtml(titleLabel)}</h1>
+              <p style="margin:4px 0 0 0; font-size:11px; color:#475569; font-weight:600;">BAHAGIAN KABINET, PERLEMBAGAAN DAN PERHUBUNGAN ANTARA KERAJAAN (BKPP), JPM</p>
+            </div>
+            <div style="text-align:right; font-size:10px; color:#334155;">
+              <p style="margin:0;"><strong>Tarikh Cetakan:</strong> ${escapeHtml(nowStr)}</p>
+              <p style="margin:2px 0 0 0;"><strong>Jumlah Program:</strong> ${filtered.length} Rekod</p>
+            </div>
+          </div>
 
-    function printReceipt() {
-      if (!lastSavedResponse) return;
-      document.getElementById('printArea').innerHTML = `<h2 style="font-size:18px;font-weight:bold;">SALINAN REKOD POL - ${escapeHtml(lastSavedResponse.unit)}</h2><p style="font-size:12px;">Tarikh Hantar: ${lastSavedResponse.timestamp}</p>`;
+          <table style="width:100%; border-collapse:collapse; font-size:10px;">
+            <thead>
+              <tr style="background:#0f172a; color:#ffffff;">
+                <th style="border:1px solid #cbd5e1; padding:7px 5px; text-align:center; width:30px;">#</th>
+                <th style="border:1px solid #cbd5e1; padding:7px 6px; text-align:left; width:75px;">Unit / Tahun</th>
+                <th style="border:1px solid #cbd5e1; padding:7px 6px; text-align:left; width:85px;">Kategori</th>
+                <th style="border:1px solid #cbd5e1; padding:7px 8px; text-align:left;">Nama Aktiviti / Program</th>
+                <th style="border:1px solid #cbd5e1; padding:7px 6px; text-align:center; width:105px;">Bulan / Minggu</th>
+                <th style="border:1px solid #cbd5e1; padding:7px 6px; text-align:right; width:95px;">Anggaran (RM)</th>
+                <th style="border:1px solid #cbd5e1; padding:7px 6px; text-align:center; width:90px;">Status</th>
+                <th style="border:1px solid #cbd5e1; padding:7px 6px; text-align:right; width:95px;">Diluluskan (RM)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered.map((it, idx) => {
+                const bg = idx % 2 === 1 ? '#f8fafc' : '#ffffff';
+                const isOk = it.statusPengesahan === 'Disahkan';
+                return `
+                  <tr style="background:${bg};">
+                    <td style="border:1px solid #cbd5e1; padding:6px 5px; text-align:center;">${idx + 1}</td>
+                    <td style="border:1px solid #cbd5e1; padding:6px;"><strong>${escapeHtml(it.unit)}</strong><br><span style="color:#64748b;font-size:9px;">${escapeHtml(it.tahun || '2027')}</span></td>
+                    <td style="border:1px solid #cbd5e1; padding:6px;">${escapeHtml(it.kategori || '-')}</td>
+                    <td style="border:1px solid #cbd5e1; padding:6px 8px; font-weight:600;">${escapeHtml(it.namaAktiviti)}</td>
+                    <td style="border:1px solid #cbd5e1; padding:6px; text-align:center;">${escapeHtml(it.bulan)}<br><span style="color:#64748b;font-size:9px;">${escapeHtml(it.minggu || '-')}</span></td>
+                    <td style="border:1px solid #cbd5e1; padding:6px; text-align:right;">${Number(it.kos || 0).toLocaleString('ms-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td style="border:1px solid #cbd5e1; padding:6px; text-align:center; font-weight:700; color:${isOk ? '#065f46' : '#92400e'};">${escapeHtml(it.statusPengesahan || 'Belum Disahkan')}</td>
+                    <td style="border:1px solid #cbd5e1; padding:6px; text-align:right; font-weight:600;">${Number(it.kosDiluluskan || 0).toLocaleString('ms-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+            <tfoot>
+              <tr style="background:#e2e8f0; font-weight:800; font-size:10.5px;">
+                <td colspan="5" style="border:1px solid #94a3b8; padding:8px; text-align:right;">JUMLAH KESELURUHAN (${filtered.length} PROGRAM)</td>
+                <td style="border:1px solid #94a3b8; padding:8px; text-align:right;">RM ${totalAnggaran.toLocaleString('ms-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                <td style="border:1px solid #94a3b8; padding:8px; text-align:center;">-</td>
+                <td style="border:1px solid #94a3b8; padding:8px; text-align:right; color:#065f46;">RM ${totalDiluluskan.toLocaleString('ms-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <div style="margin-top:14px; display:flex; justify-content:space-between; font-size:9px; color:#64748b;">
+            <span>Dijana melalui Portal POL BKPP JPM</span>
+            <span>* Gunakan pilihan "Save as PDF" dalam tetingkap cetakan untuk menyimpan fail PDF.</span>
+          </div>
+        </div>
+      `;
+
+      // Buka tetingkap cetakan (mod Landscape telah ditetapkan melalui @page)
       window.print();
     }
 
