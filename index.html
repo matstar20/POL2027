@@ -146,7 +146,7 @@
       <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Emel Rasmi</label>
-          <input type="email" id="loginEmail" required placeholder="nama@kabinet.gov.my" class="glass-input w-full rounded-2xl px-4 py-3 text-sm text-slate-900">
+          <input type="email" id="loginEmail" required placeholder="nama@jpm.gov.my" class="glass-input w-full rounded-2xl px-4 py-3 text-sm text-slate-900">
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Kata Laluan</label>
@@ -166,7 +166,7 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Emel Rasmi</label>
-          <input type="email" id="regEmail" required placeholder="nama@kabinet.gov.my" class="glass-input w-full rounded-2xl px-4 py-2.5 text-sm text-slate-900">
+          <input type="email" id="regEmail" required placeholder="nama@jpm.gov.my" class="glass-input w-full rounded-2xl px-4 py-2.5 text-sm text-slate-900">
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Unit *</label>
@@ -293,18 +293,6 @@
       </div>
 
       <form id="polForm" onsubmit="handleSubmit(event)">
-        <!-- Paparan Unit & Seksyen Akaun (Terkunci Automatik) -->
-        <div class="mb-5 p-4 rounded-2xl bg-slate-900/5 border border-slate-300/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Unit Berdaftar Anda</p>
-            <p id="lockedUnitLabel" class="text-sm font-extrabold text-slate-900">-</p>
-          </div>
-          <div class="sm:text-right">
-            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Seksyen</p>
-            <p id="lockedSeksyenLabel" class="text-xs font-semibold text-slate-700">-</p>
-          </div>
-        </div>
-
         <div class="mb-4 flex items-center justify-between gap-3 flex-wrap">
           <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
             <i data-lucide="layers" class="w-5 h-5 text-blue-600"></i>
@@ -312,18 +300,16 @@
           </h3>
         </div>
 
-        <div id="rowsContainer" class="space-y-3 mb-6"></div>
+        <div id="rowsContainer" class="space-y-3 mb-5"></div>
 
-        <div class="glass-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div class="flex flex-wrap items-center justify-end gap-2">
-            <button type="button" id="btnCancelEdit" onclick="cancelEditItem()" class="hidden inline-flex items-center justify-center gap-1.5 px-5 py-3.5 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-bold transition">
-              Batal Edit
-            </button>
-            <button type="submit" id="btnSubmit" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-slate-900 hover:bg-blue-700 text-white text-sm font-bold shadow-xl shadow-slate-900/20 transition active:scale-95">
-              <i data-lucide="save" class="w-4 h-4"></i>
-              <span id="btnSubmitText">Simpan Program</span>
-            </button>
-          </div>
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          <button type="button" id="btnCancelEdit" onclick="cancelEditItem()" class="hidden inline-flex items-center justify-center gap-1.5 px-5 py-3.5 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-bold transition">
+            Batal Edit
+          </button>
+          <button type="submit" id="btnSubmit" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:via-indigo-700 hover:to-purple-700 text-white text-sm font-bold shadow-lg shadow-indigo-600/25 transition active:scale-95">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span id="btnSubmitText">Simpan Program</span>
+          </button>
         </div>
       </form>
 
@@ -444,29 +430,29 @@
         <div class="flex items-center justify-end gap-2 pt-2">
           <button type="button" onclick="closeAdminLoginModal()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold">Batal</button>
           <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold shadow">Log Masuk</button>
+      <!-- Kawalan Status Modul (Suis ON/OFF oleh Super Admin) -->
+      <div class="mb-4 p-3 rounded-2xl bg-slate-900/5 border border-slate-300/60 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs font-extrabold text-slate-800">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-600"></i>
+          Kawalan Akses Modul (PIC):
         </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- =================================================================== -->
-  <!-- MODAL PANEL SUPER ADMIN (PENGESAHAN & KELULUSAN)                    -->
-  <!-- =================================================================== -->
-  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-    <div class="glass-panel rounded-3xl max-w-6xl w-full p-6 sm:p-8 max-h-[92vh] flex flex-col shadow-2xl border border-white/80">
-      <div class="flex items-start justify-between gap-4 mb-4">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-slate-900 text-white flex items-center justify-center shrink-0">
-            <i data-lucide="shield-check" class="w-6 h-6"></i>
-          </div>
-          <div>
-            <h3 class="text-xl font-extrabold text-slate-900">Panel Super Admin &bull; Pengesahan &amp; Kelulusan POL</h3>
-            <p class="text-xs sm:text-sm text-slate-600">Semak cadangan semua unit, masukkan Kos Diluluskan (RM) dan sahkan supaya masuk ke Takwim POL BKPP.</p>
-          </div>
+        <div class="flex flex-wrap items-center gap-4 text-xs font-bold text-slate-700">
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" id="toggleModCadangan" checked onchange="updateModuleSetting('cadangan', this.checked)" class="sr-only peer">
+            <div class="relative w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+            <span>Modul 1: Cadangan</span>
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" id="toggleModPemantauan" checked onchange="updateModuleSetting('pemantauan', this.checked)" class="sr-only peer">
+            <div class="relative w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+            <span>Modul 2: Pemantauan</span>
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" id="toggleModTakwim" checked onchange="updateModuleSetting('takwim', this.checked)" class="sr-only peer">
+            <div class="relative w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
+            <span>Modul 3: Takwim</span>
+          </label>
         </div>
-        <button type="button" onclick="closeAdminModal()" class="p-2 rounded-xl hover:bg-slate-200/70 text-slate-500 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
       </div>
 
       <!-- Ringkasan Status Semua Unit + 7 Unit (Boleh Ditekan) -->
@@ -600,11 +586,13 @@
     let currentAdminUnitFilter = 'ALL';
     let currentSavedUnitItems = [];
     let editingRecordId = '';
+    let moduleSettings = { cadangan: true, pemantauan: true, takwim: true };
 
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
       populateFilterDropdowns();
       addRow();
+      fetchModuleSettings();
       restoreSession();
     });
 
@@ -659,9 +647,9 @@
 
       document.getElementById('welcomeUserName').textContent = (currentUser && currentUser.nama) ? currentUser.nama : 'Pengguna';
       document.getElementById('welcomeUserUnitBadge').textContent = userUnit ? `${userUnit} • ${userSeksyen}` : 'Unit belum ditetapkan';
-      document.getElementById('lockedUnitLabel').textContent = userUnit || 'Tiada Unit';
-      document.getElementById('lockedSeksyenLabel').textContent = userSeksyen || '-';
       document.getElementById('monitorUnitBadge').textContent = userUnit ? `Unit: ${userUnit}` : 'Unit: -';
+
+      applyModuleSettingsUI();
 
       // Hanya papar Kad Selamat Datang dan 3 Kad KPI utama terlebih dahulu
       ['viewCadangan', 'viewPemantauan', 'viewTakwim'].forEach(id => {
@@ -749,7 +737,57 @@
     // =========================================================================
     // NAVIGASI 3 KAD KPI
     // =========================================================================
+    function fetchModuleSettings() {
+      fetch(`${GAS_API_URL}?action=getModuleSettings&t=${Date.now()}`)
+        .then(r => r.json())
+        .then(res => {
+          if (res && res.success && res.settings) {
+            moduleSettings = res.settings;
+            applyModuleSettingsUI();
+          }
+        })
+        .catch(() => {});
+    }
+
+    function applyModuleSettingsUI() {
+      const map = [
+        ['cadangan', 'kpiCardCadangan', 'toggleModCadangan'],
+        ['pemantauan', 'kpiCardPemantauan', 'toggleModPemantauan'],
+        ['takwim', 'kpiCardTakwim', 'toggleModTakwim']
+      ];
+      map.forEach(([key, cardId, toggleId]) => {
+        const isActive = moduleSettings[key] !== false;
+        const card = document.getElementById(cardId);
+        if (card) {
+          card.disabled = !isActive;
+          if (isActive) {
+            card.classList.remove('opacity-45', 'grayscale', 'cursor-not-allowed', 'pointer-events-none');
+          } else {
+            card.classList.add('opacity-45', 'grayscale', 'cursor-not-allowed', 'pointer-events-none');
+          }
+        }
+        const toggle = document.getElementById(toggleId);
+        if (toggle) toggle.checked = isActive;
+      });
+    }
+
+    function updateModuleSetting(modKey, isActive) {
+      moduleSettings[modKey] = !!isActive;
+      applyModuleSettingsUI();
+      callApiPost({ action: 'saveModuleSettings', settings: moduleSettings }, res => {
+        if (res && res.success) {
+          showToast(`Modul ${modKey.toUpperCase()} kini ${isActive ? 'AKTIF (ON)' : 'DITUTUP (OFF)'}.`, 'success');
+        } else {
+          showToast('Gagal menyimpan tetapan modul.', 'error');
+        }
+      }, () => showToast('Ralat sambungan semasa menyimpan tetapan modul.', 'error'));
+    }
+
     function openPortalView(view) {
+      if (moduleSettings[view] === false) {
+        showToast('Modul ini sedang ditutup buat sementara waktu oleh Super Admin.', 'error');
+        return;
+      }
       const views = {
         cadangan: ['viewCadangan', 'kpiCardCadangan', 'ring-blue-500/30'],
         pemantauan: ['viewPemantauan', 'kpiCardPemantauan', 'ring-emerald-500/30'],
@@ -776,7 +814,7 @@
     }
 
     function loadOverviewData(callback) {
-      fetch(`${GAS_API_URL}?action=getAdminOverview`)
+      fetch(`${GAS_API_URL}?action=getAdminOverview&t=${Date.now()}`)
         .then(r => r.json())
         .then(res => {
           if (res && res.success) {
@@ -872,7 +910,7 @@
       }
 
       listContainer.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">Memuatkan senarai program tersimpan...</p>';
-      fetch(`${GAS_API_URL}?action=getUnitData&unit=${encodeURIComponent(unit)}`)
+      fetch(`${GAS_API_URL}?action=getUnitData&unit=${encodeURIComponent(unit)}&t=${Date.now()}`)
         .then(r => r.json())
         .then(res => {
           if (!res || !res.success) {
@@ -1330,6 +1368,7 @@
         const m = document.getElementById('adminModal');
         m.classList.remove('hidden'); m.classList.add('flex');
         lucide.createIcons();
+        fetchModuleSettings();
         fetchAdminOverview();
       } else {
         document.getElementById('adminLoginError').classList.remove('hidden');
