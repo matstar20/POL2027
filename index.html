@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal Perancangan POL 2027</title>
+  <title>Portal Perancangan &amp; Pemantauan POL BKPP</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & Plus Jakarta Sans (Modern iOS-like Typography) -->
@@ -21,7 +21,6 @@
 
     body {
       font-family: var(--font-sans);
-      /* Latar belakang Putrajaya (Jambatan Seri Wawasan / Putrajaya) dengan gradient lembut */
       background:
         linear-gradient(135deg, rgba(15, 23, 42, 0.55) 0%, rgba(30, 58, 138, 0.35) 50%, rgba(15, 23, 42, 0.65) 100%),
         url('https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=1920&q=85');
@@ -37,7 +36,6 @@
       font-family: var(--font-display);
     }
 
-    /* Gaya Glassmorphism Ala iOS */
     .glass-panel {
       background: rgba(255, 255, 255, 0.72);
       backdrop-filter: blur(24px) saturate(180%);
@@ -67,14 +65,12 @@
       outline: none;
     }
 
-    /* Segmented Control (Tab iOS) */
     .segmented-btn.active {
       background: #ffffff;
       color: #0f172a;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     }
 
-    /* Animasi lembut */
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
@@ -83,13 +79,11 @@
       animation: fadeSlideUp 0.25s ease-out forwards;
     }
 
-    /* Scrollbar halus */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.2); }
     ::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, 0.25); border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(15, 23, 42, 0.4); }
 
-    /* Gaya cetakan untuk simpan PDF */
     @media print {
       body { background: white !important; }
       .no-print { display: none !important; }
@@ -98,54 +92,180 @@
     }
   </style>
 </head>
-<body class="py-8 px-4 sm:px-6 lg:px-8 flex flex-col items-center">
+<body class="py-8 px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center">
 
-  <!-- Bekas Utama -->
-  <div class="w-full max-w-5xl no-print">
-
-    <!-- Identiti Rasmi: Jata Negara & Nama Bahagian -->
+  <!-- SKRIN 1: LOG MASUK / DAFTAR AKAUN PENGGUNA -->
+  <div id="authScreen" class="w-full max-w-md no-print">
     <div class="flex flex-col items-center text-center mb-5">
       <img
         src="https://upload.wikimedia.org/wikipedia/commons/2/26/Coat_of_arms_of_Malaysia.svg"
         onerror="this.onerror=null; this.src='https://placehold.co/96x76/transparent/FFFFFF?text=JATA+NEGARA';"
         alt="Jata Negara Malaysia"
-        class="h-20 sm:h-24 w-auto drop-shadow-lg mb-2.5 select-none"
+        class="h-20 w-auto drop-shadow-lg mb-2.5 select-none"
       >
-      <p class="font-display text-xs sm:text-sm md:text-base font-extrabold tracking-widest uppercase text-white drop-shadow-md max-w-3xl leading-snug">
+      <p class="font-display text-xs sm:text-sm font-extrabold tracking-widest uppercase text-white drop-shadow-md leading-snug">
+        BAHAGIAN KABINET, PERLEMBAGAAN DAN PERHUBUNGAN ANTARA KERAJAAN
+      </p>
+      <h1 class="text-xl sm:text-2xl font-extrabold text-white drop-shadow mt-2">
+        Portal POL BKPP
+      </h1>
+    </div>
+
+    <div class="glass-panel rounded-3xl p-6 sm:p-8">
+      <!-- Tab Log Masuk / Daftar -->
+      <div class="bg-slate-900/10 p-1 rounded-2xl grid grid-cols-2 gap-1 mb-6">
+        <button id="authTabLogin" type="button" onclick="switchAuthTab('login')" class="segmented-btn active py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 transition">
+          Log Masuk
+        </button>
+        <button id="authTabRegister" type="button" onclick="switchAuthTab('register')" class="segmented-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 transition">
+          Daftar Akaun
+        </button>
+      </div>
+
+      <!-- Borang Log Masuk -->
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label for="loginEmel" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Emel</label>
+          <input type="email" id="loginEmel" required placeholder="nama@jpm.gov.my" class="glass-input w-full rounded-2xl px-4 py-3 text-sm font-medium text-slate-900 placeholder:text-slate-400">
+        </div>
+        <div>
+          <label for="loginPassword" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Kata Laluan</label>
+          <input type="password" id="loginPassword" required placeholder="Masukkan kata laluan" class="glass-input w-full rounded-2xl px-4 py-3 text-sm font-medium text-slate-900 placeholder:text-slate-400">
+        </div>
+        <p id="authErrorMsg" class="hidden text-xs font-semibold text-rose-600 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2"></p>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-blue-700 text-white text-sm font-bold shadow-xl transition active:scale-95">
+          Log Masuk ke Portal
+        </button>
+      </form>
+
+      <!-- Borang Daftar Akaun Baharu -->
+      <form id="registerForm" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
+        <div>
+          <label for="regNama" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Nama Penuh</label>
+          <input type="text" id="regNama" required placeholder="Contoh: Ahmad bin Ali" class="glass-input w-full rounded-2xl px-4 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400">
+        </div>
+        <div>
+          <label for="regEmel" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Emel Rasmi</label>
+          <input type="email" id="regEmel" required placeholder="nama@jpm.gov.my" class="glass-input w-full rounded-2xl px-4 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400">
+        </div>
+        <div>
+          <label for="regUnit" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Unit (Pilihan)</label>
+          <select id="regUnit" class="glass-input w-full rounded-2xl px-4 py-2.5 text-sm font-medium text-slate-900">
+            <option value="-">-- Pilih Unit --</option>
+            <option value="Unit K">Unit K</option>
+            <option value="Unit H">Unit H</option>
+            <option value="Unit M">Unit M</option>
+            <option value="Unit UP">Unit UP</option>
+            <option value="Unit L">Unit L</option>
+            <option value="Unit J">Unit J</option>
+            <option value="Unit IO">Unit IO</option>
+          </select>
+        </div>
+        <div>
+          <label for="regPassword" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Kata Laluan (min. 6 aksara)</label>
+          <input type="password" id="regPassword" minlength="6" required placeholder="Cipta kata laluan" class="glass-input w-full rounded-2xl px-4 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400">
+        </div>
+        <p id="regErrorMsg" class="hidden text-xs font-semibold text-rose-600 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2"></p>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-xl transition active:scale-95">
+          Daftar &amp; Masuk Portal
+        </button>
+      </form>
+    </div>
+
+    <p class="text-center text-xs text-white/85 font-medium drop-shadow mt-5">
+      &copy; 2027 Portal Perancangan &amp; Pemantauan POL &bull; Unit Sumber Manusia
+    </p>
+  </div>
+
+  <!-- SKRIN 2: PORTAL UTAMA (HANYA DIPAPARKAN SELEPAS LOG MASUK) -->
+  <div id="portalApp" class="hidden w-full max-w-5xl no-print">
+
+    <!-- Identiti Rasmi: Jata Negara & Nama Bahagian -->
+    <div class="flex flex-col items-center text-center mb-4">
+      <img
+        src="https://upload.wikimedia.org/wikipedia/commons/2/26/Coat_of_arms_of_Malaysia.svg"
+        onerror="this.onerror=null; this.src='https://placehold.co/96x76/transparent/FFFFFF?text=JATA+NEGARA';"
+        alt="Jata Negara Malaysia"
+        class="h-16 sm:h-20 w-auto drop-shadow-lg mb-2 select-none"
+      >
+      <p class="font-display text-xs sm:text-sm font-extrabold tracking-widest uppercase text-white drop-shadow-md max-w-3xl leading-snug">
         BAHAGIAN KABINET, PERLEMBAGAAN DAN PERHUBUNGAN ANTARA KERAJAAN
       </p>
     </div>
 
+    <!-- Bar Pengguna Aktif & Butang Log Keluar -->
+    <div class="flex items-center justify-between gap-2 mb-3 px-1">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/65 text-white text-xs font-semibold backdrop-blur-md border border-white/20">
+        <i data-lucide="user-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+        <span id="loggedInUserLabel">Pengguna</span>
+      </div>
+      <button type="button" onclick="handleLogout()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-rose-600/85 hover:bg-rose-700 text-white text-xs font-semibold shadow transition">
+        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+        Log Keluar
+      </button>
+    </div>
+
     <!-- Header Glass -->
-    <header class="glass-panel rounded-3xl p-6 sm:p-8 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <header class="glass-panel rounded-3xl p-6 sm:p-8 mb-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div>
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-600/15 text-rose-800 border border-rose-600/30 text-xs font-bold tracking-wide mb-2.5">
+        <div id="quarterBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-600/15 text-rose-800 border border-rose-600/30 text-xs font-bold tracking-wide mb-2.5">
           <i data-lucide="calendar-check-2" class="w-3.5 h-3.5 text-rose-600"></i>
-          TARIKH TUTUP: 6 JANUARI 2027 (RABU), 6:00 PETANG
+          <span id="quarterBadgeText">TEMPOH KEMASKINI Q1 2027: SEHINGGA 6 JANUARI 2027 (RABU), 6:00 PETANG</span>
         </div>
         <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-          Portal Perancangan POL 2027
+          Portal Perancangan &amp; Pemantauan POL
         </h1>
       </div>
 
-      <!-- Segmented Control Mod (Baru / Semak & Edit) -->
-      <div class="bg-slate-900/10 p-1 rounded-2xl inline-flex self-start sm:self-center shrink-0">
-        <button id="tab-new" type="button" onclick="switchMode('new')" class="segmented-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 transition-all flex items-center gap-1.5">
+      <!-- Segmented Control Mod -->
+      <div class="bg-slate-900/10 p-1 rounded-2xl inline-flex flex-wrap self-start lg:self-center shrink-0 gap-0.5">
+        <button id="tab-new" type="button" onclick="switchMode('new')" class="segmented-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 transition-all flex items-center gap-1.5">
           <i data-lucide="plus-circle" class="w-4 h-4"></i>
           Borang Baharu
         </button>
-        <button id="tab-edit" type="button" onclick="switchMode('update')" class="segmented-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 transition-all flex items-center gap-1.5">
+        <button id="tab-edit" type="button" onclick="switchMode('update')" class="segmented-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 transition-all flex items-center gap-1.5">
           <i data-lucide="edit-3" class="w-4 h-4"></i>
           Semak / Edit
+        </button>
+        <button id="tab-takwim" type="button" onclick="switchMode('takwim')" class="segmented-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 transition-all flex items-center gap-1.5">
+          <i data-lucide="calendar-days" class="w-4 h-4"></i>
+          Takwim BKPP
         </button>
       </div>
     </header>
 
+    <!-- Kad Alu-aluan (Welcoming Card) -->
+    <section id="welcomeCard" class="glass-card rounded-3xl p-5 sm:p-6 mb-6 border border-white/80">
+      <div class="flex flex-col sm:flex-row sm:items-start gap-4">
+        <div class="w-11 h-11 rounded-2xl bg-blue-600/15 text-blue-700 flex items-center justify-center shrink-0">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+        <div class="flex-1">
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900 mb-1">
+            Selamat Datang ke Portal Rasmi Pelan Operasi Latihan (POL) BKPP
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed mb-3">
+            Portal bersepadu ini dibangunkan bagi memudahkan setiap unit merancang, mengemaskini status pelaksanaan secara suku tahunan, serta menyemak <strong>Takwim POL Bersepadu BKPP</strong> supaya tiada pertindihan tarikh antara unit.
+          </p>
+          <div class="flex flex-wrap gap-2 text-[11px] font-semibold">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/80 text-slate-700 border border-slate-200">
+              <i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-600"></i> Hantar &amp; Kemaskini Suku Tahun
+            </span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/80 text-slate-700 border border-slate-200">
+              <i data-lucide="lock" class="w-3.5 h-3.5 text-blue-600"></i> Dilindungi Akaun &amp; PIN Unit
+            </span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/80 text-slate-700 border border-slate-200">
+              <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-indigo-600"></i> Semak Takwim Keseluruhan BKPP
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Panel Borang Utama -->
-    <main class="glass-panel rounded-3xl p-6 sm:p-8">
+    <main id="formPanel" class="glass-panel rounded-3xl p-6 sm:p-8">
       <form id="polForm" onsubmit="handleSubmit(event)">
 
-        <!-- Bahagian 1: Maklumat Seksyen, Unit & Pengisi -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
           <div>
             <label for="seksyen" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Seksyen</label>
@@ -171,16 +291,18 @@
           </div>
         </div>
 
-        <!-- Notis khas mod Semak / Edit -->
         <div id="editNotice" class="hidden mb-5 p-4 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-start gap-3">
           <i data-lucide="info" class="w-5 h-5 text-amber-700 shrink-0 mt-0.5"></i>
-          <div class="text-xs sm:text-sm text-amber-900">
+          <div class="text-xs sm:text-sm text-amber-900 flex-1">
             <span class="font-bold">Mod Semak &amp; Kemaskini:</span>
             <span id="editNoticeText">Sila pilih Seksyen dan Unit di atas untuk memuat turun rekod terdahulu dari Google Sheets.</span>
+            <div id="auditBadge" class="hidden mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/75 text-[11px] font-semibold text-slate-700 border border-amber-400/40">
+              <i data-lucide="clock" class="w-3 h-3 text-amber-600"></i>
+              <span id="auditBadgeText"></span>
+            </div>
           </div>
         </div>
 
-        <!-- Bahagian 2: Senarai Program Dinamik -->
         <div class="mb-4 flex items-center justify-between gap-3 flex-wrap">
           <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
             <i data-lucide="layers" class="w-5 h-5 text-blue-600"></i>
@@ -199,12 +321,8 @@
           </div>
         </div>
 
-        <!-- Bekas Baris Input -->
-        <div id="rowsContainer" class="space-y-3 mb-6">
-          <!-- Baris dijana melalui JavaScript -->
-        </div>
+        <div id="rowsContainer" class="space-y-3 mb-6"></div>
 
-        <!-- Ringkasan Jumlah & Butang Hantar -->
         <div class="glass-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div class="flex items-center gap-6">
             <div>
@@ -226,6 +344,53 @@
 
       </form>
     </main>
+
+    <!-- Panel Takwim POL Bersepadu BKPP -->
+    <section id="takwimPanel" class="hidden glass-panel rounded-3xl p-6 sm:p-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 flex items-center gap-2">
+            <i data-lucide="calendar-days" class="w-5 h-5 text-indigo-600"></i>
+            Takwim POL Bersepadu BKPP 2027
+          </h2>
+          <p class="text-xs text-slate-600 mt-0.5">
+            Rujuk jadual pelaksanaan semua 7 unit mengikut Bulan &amp; Minggu bagi mengelakkan pertindihan tarikh.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="takwimQuarterFilter" onchange="renderTakwim()" class="glass-input rounded-xl px-3 py-2 text-xs font-semibold text-slate-900">
+            <option value="ALL">Semua Suku Tahun</option>
+            <option value="Q1">Q1 (Jan - Mac)</option>
+            <option value="Q2">Q2 (Apr - Jun)</option>
+            <option value="Q3">Q3 (Jul - Sep)</option>
+            <option value="Q4">Q4 (Okt - Dis)</option>
+          </select>
+          <select id="takwimUnitFilter" onchange="renderTakwim()" class="glass-input rounded-xl px-3 py-2 text-xs font-semibold text-slate-900">
+            <option value="ALL">Semua Unit</option>
+            <option value="Unit K">Unit K</option>
+            <option value="Unit H">Unit H</option>
+            <option value="Unit M">Unit M</option>
+            <option value="Unit UP">Unit UP</option>
+            <option value="Unit L">Unit L</option>
+            <option value="Unit J">Unit J</option>
+            <option value="Unit IO">Unit IO</option>
+          </select>
+          <button type="button" onclick="fetchTakwimData()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-semibold transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            Muat Semula
+          </button>
+        </div>
+      </div>
+
+      <div id="takwimOverlapBanner" class="hidden mb-4 p-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-xs font-semibold text-amber-900 flex items-center gap-2">
+        <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0"></i>
+        <span id="takwimOverlapText"></span>
+      </div>
+
+      <div id="takwimGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="col-span-full p-8 text-center text-sm text-slate-500">Memuatkan takwim bersepadu...</div>
+      </div>
+    </section>
 
     <!-- Footer kecil & Butang Admin -->
     <footer class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 px-2">
@@ -256,7 +421,6 @@
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-
       <form onsubmit="verifyAdminPassword(event)" class="space-y-3">
         <div>
           <label for="adminPasswordInput" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Kata Laluan</label>
@@ -264,12 +428,39 @@
           <p id="adminLoginError" class="hidden text-xs font-semibold text-rose-600 mt-1.5">Kata laluan tidak tepat. Sila cuba lagi.</p>
         </div>
         <div class="flex items-center justify-end gap-2 pt-2">
-          <button type="button" onclick="closeAdminLoginModal()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition">
-            Batal
-          </button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold shadow transition">
-            Log Masuk
-          </button>
+          <button type="button" onclick="closeAdminLoginModal()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold shadow transition">Log Masuk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal / Popup PIN Unit -->
+  <div id="unitPinModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 sm:p-7 shadow-2xl border border-white/80">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-blue-700 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="key-round" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">Pengesahan PIN Unit</h3>
+            <p id="unitPinSubtitle" class="text-xs text-slate-600">Masukkan PIN 4-digit unit untuk mengemaskini.</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeUnitPinModal()" class="p-1.5 rounded-xl hover:bg-slate-200/70 text-slate-500 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form onsubmit="verifyUnitPin(event)" class="space-y-3">
+        <div>
+          <label for="unitPinInput" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">PIN 4-Digit</label>
+          <input type="password" id="unitPinInput" maxlength="6" required placeholder="••••" class="glass-input w-full rounded-2xl px-4 py-3 text-center text-lg tracking-[0.4em] font-bold text-slate-900 placeholder:text-slate-400">
+          <p id="unitPinError" class="hidden text-xs font-semibold text-rose-600 mt-1.5">PIN tidak tepat. Sila hubungi Unit Sumber Manusia.</p>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeUnitPinModal()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow transition">Sahkan &amp; Buka</button>
         </div>
       </form>
     </div>
@@ -277,15 +468,15 @@
 
   <!-- Modal / Popup Panel Admin -->
   <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-    <div class="glass-panel rounded-3xl max-w-5xl w-full p-6 sm:p-8 max-h-[90vh] flex flex-col shadow-2xl border border-white/80">
+    <div class="glass-panel rounded-3xl max-w-6xl w-full p-6 sm:p-8 max-h-[92vh] flex flex-col shadow-2xl border border-white/80">
       <div class="flex items-start justify-between gap-4 mb-4">
         <div class="flex items-center gap-3">
           <div class="w-11 h-11 rounded-2xl bg-slate-900 text-white flex items-center justify-center shrink-0">
             <i data-lucide="shield-check" class="w-6 h-6"></i>
           </div>
           <div>
-            <h3 class="text-xl font-extrabold text-slate-900">Panel Admin &bull; Status Penghantaran POL 2027</h3>
-            <p class="text-xs sm:text-sm text-slate-600">Semak unit yang telah menghantar perancangan serta muat turun keseluruhan rekod.</p>
+            <h3 class="text-xl font-extrabold text-slate-900">Panel Admin &bull; Dashboard Pemantauan POL 2027</h3>
+            <p class="text-xs sm:text-sm text-slate-600">Semak prestasi perbelanjaan, status unit, jejak kemaskini terakhir dan muat turun CSV.</p>
           </div>
         </div>
         <button type="button" onclick="closeAdminModal()" class="p-2 rounded-xl hover:bg-slate-200/70 text-slate-500 transition">
@@ -293,22 +484,14 @@
         </button>
       </div>
 
-      <!-- Ringkasan Status 7 Unit -->
+      <div id="adminStatsCards" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4"></div>
       <div id="adminUnitStatusGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 mb-4"></div>
 
-      <!-- Penapis & Butang Muat Turun -->
       <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
         <div class="flex items-center gap-2">
           <label for="adminUnitFilter" class="text-xs font-semibold text-slate-700">Tapis Unit:</label>
           <select id="adminUnitFilter" onchange="renderAdminTable()" class="glass-input rounded-xl px-3 py-2 text-xs font-medium text-slate-900">
             <option value="ALL">Semua Unit</option>
-            <option value="Unit K">Unit K</option>
-            <option value="Unit H">Unit H</option>
-            <option value="Unit M">Unit M</option>
-            <option value="Unit UP">Unit UP</option>
-            <option value="Unit L">Unit L</option>
-            <option value="Unit J">Unit J</option>
-            <option value="Unit IO">Unit IO</option>
           </select>
         </div>
         <div class="flex items-center gap-2">
@@ -323,7 +506,6 @@
         </div>
       </div>
 
-      <!-- Jadual Senarai Rekod Admin -->
       <div class="overflow-auto flex-1 rounded-2xl border border-slate-200/80 bg-white/85">
         <table class="w-full text-left text-xs">
           <thead class="bg-slate-900 text-white font-semibold sticky top-0">
@@ -332,23 +514,23 @@
               <th class="p-3">Unit</th>
               <th class="p-3">Kategori</th>
               <th class="p-3">Nama Aktiviti / Program</th>
-              <th class="p-3 text-right">Kos (RM)</th>
-              <th class="p-3 text-center">Bulan</th>
+              <th class="p-3 text-right">Anggaran (RM)</th>
+              <th class="p-3 text-right">Sebenar (RM)</th>
+              <th class="p-3 text-center">Bulan / Minggu</th>
+              <th class="p-3 text-center">Status</th>
               <th class="p-3">Pengisi</th>
               <th class="p-3">Catatan</th>
             </tr>
           </thead>
           <tbody id="adminTableBody" class="divide-y divide-slate-200/70 text-slate-800">
-            <tr>
-              <td colspan="8" class="p-6 text-center text-slate-500">Memuatkan data...</td>
-            </tr>
+            <tr><td colspan="10" class="p-6 text-center text-slate-500">Memuatkan data...</td></tr>
           </tbody>
         </table>
       </div>
     </div>
   </div>
 
-  <!-- Modal / Popup Kejayaan & Muat Turun Simpanan -->
+  <!-- Modal Kejayaan -->
   <div id="successModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
     <div class="glass-panel rounded-3xl max-w-2xl w-full p-6 sm:p-8 max-h-[90vh] flex flex-col shadow-2xl border border-white/80">
       <div class="flex items-start justify-between gap-4 mb-4">
@@ -365,8 +547,6 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-
-      <!-- Ringkasan jadual yang dihantar -->
       <div class="overflow-y-auto flex-1 my-3 rounded-2xl border border-slate-200/80 bg-white/80">
         <table class="w-full text-left text-xs">
           <thead class="bg-slate-100 text-slate-700 font-semibold sticky top-0">
@@ -381,25 +561,19 @@
           <tbody id="modalTableBody" class="divide-y divide-slate-200/60 text-slate-800"></tbody>
         </table>
       </div>
-
-      <!-- Butang Muat Turun / Simpan -->
       <div class="flex flex-wrap items-center justify-end gap-3 mt-4 pt-3 border-t border-slate-300/60">
         <button type="button" onclick="downloadCSV()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow transition">
-          <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-          Muat Turun CSV (Excel)
+          <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Muat Turun CSV (Excel)
         </button>
         <button type="button" onclick="printReceipt()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow transition">
-          <i data-lucide="printer" class="w-4 h-4"></i>
-          Simpan PDF / Cetak
+          <i data-lucide="printer" class="w-4 h-4"></i> Simpan PDF / Cetak
         </button>
-        <button type="button" onclick="closeModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition">
-          Tutup
-        </button>
+        <button type="button" onclick="closeModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition">Tutup</button>
       </div>
     </div>
   </div>
 
-  <!-- Overlay Loading Glass -->
+  <!-- Overlay Loading -->
   <div id="loadingOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm">
     <div class="glass-panel rounded-2xl px-6 py-5 flex items-center gap-3.5 shadow-xl">
       <div class="w-6 h-6 border-3 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
@@ -407,14 +581,23 @@
     </div>
   </div>
 
-  <!-- Kawasan Khas untuk Cetakan PDF -->
   <div id="printArea" class="hidden print-only p-8 text-slate-900"></div>
 
   <script>
-    // URL Web App Google Apps Script
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzAN0XcXg8tvgUNYEldvSqUtJeTfmMZebhj4w4-HnxLkrGxxLpu2hIcuP9yYeFNCl66/exec';
+    const ACTIVE_QUARTER_NOTICE = 'TEMPOH KEMASKINI Q1 2027: SEHINGGA 6 JANUARI 2027 (RABU), 6:00 PETANG';
+    const SESSION_KEY = 'pol_bkpp_user';
 
-    // Pemetaan rasmi 4 Seksyen -> 7 Unit
+    const UNIT_PINS = {
+      'Unit K': '1024',
+      'Unit H': '2048',
+      'Unit M': '3072',
+      'Unit UP': '4096',
+      'Unit L': '5120',
+      'Unit J': '6144',
+      'Unit IO': '7168'
+    };
+
     const SECTION_UNITS = {
       'Seksyen Hal Ehwal Kabinet': ['Unit K'],
       'Seksyen Hal Ehwal Perhubungan Antara Kerajaan': ['Unit H', 'Unit M'],
@@ -422,22 +605,169 @@
       'Seksyen Korporat dan Inovasi': ['Unit J', 'Unit IO']
     };
 
+    const ALL_UNITS = ['Unit K', 'Unit H', 'Unit M', 'Unit UP', 'Unit L', 'Unit J', 'Unit IO'];
     const CATEGORIES = ['Mesyuarat', 'Bengkel', 'Kursus', 'Latihan', 'Program', 'Lain-lain'];
+    const STATUSES = ['Dalam Perancangan', 'Belum Mula', 'Selesai', 'Ditunda', 'Batal'];
+    const WEEKS = ['Minggu 1', 'Minggu 2', 'Minggu 3', 'Minggu 4'];
     const MONTHS = [
       'Januari 2027', 'Februari 2027', 'Mac 2027', 'April 2027',
       'Mei 2027', 'Jun 2027', 'Julai 2027', 'Ogos 2027',
       'September 2027', 'Oktober 2027', 'November 2027', 'Disember 2027'
     ];
 
-    let currentMode = 'new'; // 'new' atau 'update'
+    let currentMode = 'new';
+    let verifiedUnitPins = {};
+    let pendingPinUnit = '';
     let lastSavedResponse = null;
+    let adminOverviewData = null;
+    let takwimItems = [];
+    const ADMIN_PASSWORD = 'pol2027';
 
-    // Inisialisasi ikon Lucide & 1 baris permulaan
     document.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
+      const badgeEl = document.getElementById('quarterBadgeText');
+      if (badgeEl) badgeEl.textContent = ACTIVE_QUARTER_NOTICE;
       addRow();
+      checkSavedSession();
+      lucide.createIcons();
     });
 
+    // =========================================================================
+    // SISTEM AKAUN (DAFTAR & LOG MASUK)
+    // =========================================================================
+    function switchAuthTab(tab) {
+      document.getElementById('authTabLogin').classList.toggle('active', tab === 'login');
+      document.getElementById('authTabRegister').classList.toggle('active', tab === 'register');
+      document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
+      document.getElementById('authErrorMsg').classList.add('hidden');
+      document.getElementById('regErrorMsg').classList.add('hidden');
+    }
+
+    function checkSavedSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (raw) {
+          const user = JSON.parse(raw);
+          if (user && user.emel) {
+            enterPortal(user);
+          }
+        }
+      } catch (e) {}
+    }
+
+    function enterPortal(user) {
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('portalApp').classList.remove('hidden');
+      document.body.classList.remove('justify-center');
+      document.getElementById('loggedInUserLabel').textContent = `${user.nama} (${user.emel})`;
+      if (user.nama && !document.getElementById('namaPengisi').value) {
+        document.getElementById('namaPengisi').value = user.nama;
+      }
+      lucide.createIcons();
+    }
+
+    function handleLogout() {
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById('portalApp').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+      document.body.classList.add('justify-center');
+      document.getElementById('loginPassword').value = '';
+      switchAuthTab('login');
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const emel = document.getElementById('loginEmel').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const errEl = document.getElementById('authErrorMsg');
+      errEl.classList.add('hidden');
+      showLoading('Mengesahkan akaun...');
+
+      const onDone = (res) => {
+        hideLoading();
+        if (!res || !res.success) {
+          errEl.textContent = (res && res.error) ? res.error : 'Gagal log masuk.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        localStorage.setItem(SESSION_KEY, JSON.stringify(res.user));
+        enterPortal(res.user);
+      };
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(onDone)
+          .withFailureHandler(err => {
+            hideLoading();
+            errEl.textContent = err.message;
+            errEl.classList.remove('hidden');
+          })
+          .loginUser({ emel, password });
+      } else {
+        fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'loginUser', emel, password })
+        })
+          .then(r => r.json())
+          .then(onDone)
+          .catch(err => {
+            hideLoading();
+            errEl.textContent = 'Ralat sambungan: ' + err.message;
+            errEl.classList.remove('hidden');
+          });
+      }
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const nama = document.getElementById('regNama').value.trim();
+      const emel = document.getElementById('regEmel').value.trim();
+      const unit = document.getElementById('regUnit').value;
+      const password = document.getElementById('regPassword').value;
+      const errEl = document.getElementById('regErrorMsg');
+      errEl.classList.add('hidden');
+      showLoading('Mendaftarkan akaun baharu...');
+
+      const onDone = (res) => {
+        hideLoading();
+        if (!res || !res.success) {
+          errEl.textContent = (res && res.error) ? res.error : 'Gagal mendaftar akaun.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        localStorage.setItem(SESSION_KEY, JSON.stringify(res.user));
+        enterPortal(res.user);
+      };
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(onDone)
+          .withFailureHandler(err => {
+            hideLoading();
+            errEl.textContent = err.message;
+            errEl.classList.remove('hidden');
+          })
+          .registerUser({ nama, emel, unit, password });
+      } else {
+        fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'registerUser', nama, emel, unit, password })
+        })
+          .then(r => r.json())
+          .then(onDone)
+          .catch(err => {
+            hideLoading();
+            errEl.textContent = 'Ralat sambungan: ' + err.message;
+            errEl.classList.remove('hidden');
+          });
+      }
+    }
+
+    // =========================================================================
+    // FUNGSI BORANG & TAKWIM
+    // =========================================================================
     function populateUnits() {
       const seksyen = document.getElementById('seksyen').value;
       const unitSelect = document.getElementById('unit');
@@ -460,22 +790,34 @@
       currentMode = mode;
       document.getElementById('tab-new').classList.toggle('active', mode === 'new');
       document.getElementById('tab-edit').classList.toggle('active', mode === 'update');
+      document.getElementById('tab-takwim').classList.toggle('active', mode === 'takwim');
 
+      const formPanel = document.getElementById('formPanel');
+      const takwimPanel = document.getElementById('takwimPanel');
       const notice = document.getElementById('editNotice');
       const btnText = document.getElementById('btnSubmitText');
       const btnReload = document.getElementById('btnReloadData');
+
+      if (mode === 'takwim') {
+        formPanel.classList.add('hidden');
+        takwimPanel.classList.remove('hidden');
+        fetchTakwimData();
+        lucide.createIcons();
+        return;
+      }
+
+      formPanel.classList.remove('hidden');
+      takwimPanel.classList.add('hidden');
 
       if (mode === 'update') {
         notice.classList.remove('hidden');
         btnText.textContent = 'Simpan Kemaskini Unit';
         const unit = document.getElementById('unit').value;
-        if (unit) {
-          btnReload.classList.remove('hidden');
-          fetchExistingData();
-        }
+        if (unit) requestUnitPinOrFetch(unit);
       } else {
         notice.classList.add('hidden');
         btnReload.classList.add('hidden');
+        document.getElementById('auditBadge').classList.add('hidden');
         btnText.textContent = 'Hantar Perancangan POL';
         resetRows();
       }
@@ -483,84 +825,94 @@
 
     function handleUnitChange() {
       const unit = document.getElementById('unit').value;
-      if (currentMode === 'update' && unit) {
+      if (currentMode === 'update' && unit) requestUnitPinOrFetch(unit);
+    }
+
+    function requestUnitPinOrFetch(unit) {
+      if (verifiedUnitPins[unit]) {
         document.getElementById('btnReloadData').classList.remove('hidden');
         fetchExistingData();
+      } else {
+        pendingPinUnit = unit;
+        document.getElementById('unitPinSubtitle').textContent = `Masukkan PIN 4-digit bagi ${unit} untuk membuka mod kemaskini.`;
+        document.getElementById('unitPinInput').value = '';
+        document.getElementById('unitPinError').classList.add('hidden');
+        const modal = document.getElementById('unitPinModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        lucide.createIcons();
+        setTimeout(() => document.getElementById('unitPinInput').focus(), 100);
+      }
+    }
+
+    function closeUnitPinModal() {
+      const modal = document.getElementById('unitPinModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function verifyUnitPin(e) {
+      e.preventDefault();
+      const inputPin = document.getElementById('unitPinInput').value.trim();
+      if (inputPin === UNIT_PINS[pendingPinUnit]) {
+        verifiedUnitPins[pendingPinUnit] = true;
+        closeUnitPinModal();
+        document.getElementById('btnReloadData').classList.remove('hidden');
+        fetchExistingData();
+      } else {
+        document.getElementById('unitPinError').classList.remove('hidden');
       }
     }
 
     function fetchExistingData() {
       const unit = document.getElementById('unit').value;
       if (!unit) return;
-
       showLoading(`Memuat turun rekod sedia ada bagi ${unit}...`);
 
+      const handleRes = (res) => {
+        hideLoading();
+        if (!res.success) {
+          alert('Ralat memuat turun data: ' + res.error);
+          return;
+        }
+        const noticeText = document.getElementById('editNoticeText');
+        const auditBadge = document.getElementById('auditBadge');
+        const auditBadgeText = document.getElementById('auditBadgeText');
+        const container = document.getElementById('rowsContainer');
+        container.innerHTML = '';
+
+        if (res.lastNamaPengisi) document.getElementById('namaPengisi').value = res.lastNamaPengisi;
+
+        if (res.lastUpdated && res.lastUpdated !== '-') {
+          auditBadge.classList.remove('hidden');
+          auditBadgeText.textContent = `Kemaskini terakhir oleh ${res.lastNamaPengisi || unit} pada ${res.lastUpdated}`;
+        } else {
+          auditBadge.classList.add('hidden');
+        }
+
+        if (res.items.length === 0) {
+          noticeText.textContent = `Tiada rekod terdahulu ditemui bagi ${unit}. Anda boleh mula menambah program baharu.`;
+          addRow();
+        } else {
+          noticeText.textContent = `${res.items.length} rekod sedia ada bagi ${unit} telah dimuatkan.`;
+          res.items.forEach(item => addRow(item));
+        }
+        updateSummary();
+      };
+
       if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler(res => {
-            hideLoading();
-            if (!res.success) {
-              alert('Ralat memuat turun data: ' + res.error);
-              return;
-            }
-            const noticeText = document.getElementById('editNoticeText');
-            const container = document.getElementById('rowsContainer');
-            container.innerHTML = '';
-
-            if (res.lastNamaPengisi) {
-              document.getElementById('namaPengisi').value = res.lastNamaPengisi;
-            }
-
-            if (res.items.length === 0) {
-              noticeText.textContent = `Tiada rekod terdahulu ditemui bagi ${unit}. Anda boleh mula menambah program baharu.`;
-              addRow();
-            } else {
-              noticeText.textContent = `${res.items.length} rekod sedia ada bagi ${unit} telah dimuatkan. Sebarang perubahan yang disimpan akan menggantikan senarai lama unit ini.`;
-              res.items.forEach(item => addRow(item));
-            }
-            updateSummary();
-          })
-          .withFailureHandler(err => {
-            hideLoading();
-            alert('Gagal menyambung ke Google Sheets: ' + err.message);
-          })
-          .getUnitData(unit);
-      } else if (GAS_API_URL && !GAS_API_URL.includes('GANTI_DENGAN_ID_DEPLOYMENT_ANDA')) {
+        google.script.run.withSuccessHandler(handleRes).withFailureHandler(err => {
+          hideLoading();
+          alert('Gagal menyambung ke Google Sheets: ' + err.message);
+        }).getUnitData(unit);
+      } else {
         fetch(`${GAS_API_URL}?action=getUnitData&unit=${encodeURIComponent(unit)}`)
           .then(r => r.json())
-          .then(res => {
-            hideLoading();
-            if (!res.success) {
-              alert('Ralat memuat turun data: ' + res.error);
-              return;
-            }
-            const noticeText = document.getElementById('editNoticeText');
-            const container = document.getElementById('rowsContainer');
-            container.innerHTML = '';
-
-            if (res.lastNamaPengisi) {
-              document.getElementById('namaPengisi').value = res.lastNamaPengisi;
-            }
-
-            if (res.items.length === 0) {
-              noticeText.textContent = `Tiada rekod terdahulu ditemui bagi ${unit}. Anda boleh mula menambah program baharu.`;
-              addRow();
-            } else {
-              noticeText.textContent = `${res.items.length} rekod sedia ada bagi ${unit} telah dimuatkan. Sebarang perubahan yang disimpan akan menggantikan senarai lama unit ini.`;
-              res.items.forEach(item => addRow(item));
-            }
-            updateSummary();
-          })
+          .then(handleRes)
           .catch(err => {
             hideLoading();
             alert('Gagal menyambung ke API Google Sheets: ' + err.message);
           });
-      } else {
-        // Mod pratonton tempatan (tanpa Apps Script / belum set GAS_API_URL)
-        setTimeout(() => {
-          hideLoading();
-          document.getElementById('editNoticeText').textContent = 'Pratonton tempatan aktif. Sila masukkan URL Web App Google Apps Script pada pemboleh ubah GAS_API_URL.';
-        }, 500);
       }
     }
 
@@ -573,7 +925,6 @@
     function addRow(data = null) {
       const container = document.getElementById('rowsContainer');
       const rowId = 'row_' + Math.random().toString(36).substr(2, 9);
-
       const div = document.createElement('div');
       div.id = rowId;
       div.className = 'pol-row glass-card rounded-2xl p-4 animate-row relative border border-white/80';
@@ -581,34 +932,35 @@
 
       const catOptions = CATEGORIES.map(c => `<option value="${c}" ${data && data.kategori === c ? 'selected' : ''}>${c}</option>`).join('');
       const monthOptions = MONTHS.map(m => `<option value="${m}" ${data && data.bulan === m ? 'selected' : ''}>${m}</option>`).join('');
+      const weekOptions = WEEKS.map(w => `<option value="${w}" ${data && data.minggu === w ? 'selected' : ''}>${w}</option>`).join('');
+      const statusOptions = STATUSES.map(s => `<option value="${s}" ${data && data.status === s ? 'selected' : ''}>${s}</option>`).join('');
+      const actualMonthOptions = '<option value="">-- Belum Ada --</option>' + MONTHS.map(m => `<option value="${m}" ${data && data.bulanSebenar === m ? 'selected' : ''}>${m}</option>`).join('');
       const formattedKos = data && data.kos !== undefined && data.kos !== '' ? formatCurrencyDisplay(data.kos) : '';
+      const formattedKosSebenar = data && data.kosSebenar !== undefined && data.kosSebenar !== '' && data.kosSebenar !== 0 ? formatCurrencyDisplay(data.kosSebenar) : '';
 
       div.innerHTML = `
         <div class="space-y-3">
           <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
             <div class="md:col-span-2">
               <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Kategori</label>
-              <select class="field-kategori glass-input w-full rounded-xl px-3 py-2.5 text-xs font-medium text-slate-900">
-                ${catOptions}
-              </select>
+              <select class="field-kategori glass-input w-full rounded-xl px-3 py-2.5 text-xs font-medium text-slate-900">${catOptions}</select>
             </div>
-
-            <div class="md:col-span-5">
+            <div class="md:col-span-4">
               <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Nama Aktiviti / Program *</label>
               <input type="text" required value="${data ? escapeHtml(data.namaAktiviti) : ''}" placeholder="Contoh: Bengkel Pengurusan Dasar" class="field-nama glass-input w-full rounded-xl px-3 py-2.5 text-xs font-medium text-slate-900 placeholder:text-slate-400">
             </div>
-
             <div class="md:col-span-2">
               <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Anggaran Kos (RM) *</label>
               <input type="text" inputmode="decimal" required oninput="handleCurrencyInput(this)" onblur="finalizeCurrencyInput(this)" value="${formattedKos}" placeholder="Contoh: 10,000" class="field-kos glass-input w-full rounded-xl px-3 py-2.5 text-xs font-semibold text-blue-900 placeholder:text-slate-400">
             </div>
-
-            <div class="md:col-span-3 flex items-end gap-2">
+            <div class="md:col-span-2">
+              <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Bulan Pelaksanaan</label>
+              <select class="field-bulan glass-input w-full rounded-xl px-3 py-2.5 text-xs font-medium text-slate-900">${monthOptions}</select>
+            </div>
+            <div class="md:col-span-2 flex items-end gap-1.5">
               <div class="flex-1">
-                <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Bulan Pelaksanaan</label>
-                <select class="field-bulan glass-input w-full rounded-xl px-3 py-2.5 text-xs font-medium text-slate-900">
-                  ${monthOptions}
-                </select>
+                <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Minggu</label>
+                <select class="field-minggu glass-input w-full rounded-xl px-2.5 py-2.5 text-xs font-medium text-slate-900">${weekOptions}</select>
               </div>
               <button type="button" onclick="removeRow('${rowId}')" title="Buang baris" class="mb-0.5 p-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500 hover:text-white text-rose-600 transition shrink-0">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -616,9 +968,23 @@
             </div>
           </div>
 
-          <div class="w-full">
-            <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Catatan</label>
-            <textarea rows="2" placeholder="Masukkan catatan tambahan di sini (jika ada)..." class="field-catatan glass-input w-full rounded-xl px-3 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-400 resize-y">${data ? escapeHtml(data.catatan) : ''}</textarea>
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-2 border-t border-slate-200/70">
+            <div class="md:col-span-3">
+              <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Status Program</label>
+              <select class="field-status glass-input w-full rounded-xl px-3 py-2 text-xs font-semibold text-slate-800">${statusOptions}</select>
+            </div>
+            <div class="md:col-span-3">
+              <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Kos Sebenar (RM) <span class="text-slate-400 font-normal">(Pilihan)</span></label>
+              <input type="text" inputmode="decimal" oninput="handleCurrencyInput(this)" onblur="finalizeCurrencyInput(this)" value="${formattedKosSebenar}" placeholder="0.00" class="field-kos-sebenar glass-input w-full rounded-xl px-3 py-2 text-xs font-semibold text-emerald-800 placeholder:text-slate-400">
+            </div>
+            <div class="md:col-span-3">
+              <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Bulan Sebenar Dilaksanakan</label>
+              <select class="field-bulan-sebenar glass-input w-full rounded-xl px-3 py-2 text-xs font-medium text-slate-900">${actualMonthOptions}</select>
+            </div>
+            <div class="md:col-span-3">
+              <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Catatan</label>
+              <input type="text" value="${data ? escapeHtml(data.catatan) : ''}" placeholder="Catatan tambahan (jika ada)..." class="field-catatan glass-input w-full rounded-xl px-3 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-400">
+            </div>
           </div>
         </div>
       `;
@@ -629,8 +995,7 @@
     }
 
     function parseCurrencyValue(val) {
-      const cleaned = String(val || '').replace(/[^0-9.]/g, '');
-      return parseFloat(cleaned) || 0;
+      return parseFloat(String(val || '').replace(/[^0-9.]/g, '')) || 0;
     }
 
     function formatCurrencyDisplay(num) {
@@ -642,9 +1007,7 @@
     function handleCurrencyInput(input) {
       let raw = input.value.replace(/[^0-9.]/g, '');
       const parts = raw.split('.');
-      if (parts.length > 2) {
-        raw = parts[0] + '.' + parts.slice(1).join('');
-      }
+      if (parts.length > 2) raw = parts[0] + '.' + parts.slice(1).join('');
       const [intPart, decPart] = raw.split('.');
       const formattedInt = intPart ? Number(intPart).toLocaleString('en-US') : '';
       input.value = decPart !== undefined ? `${formattedInt}.${decPart.slice(0, 2)}` : formattedInt;
@@ -652,20 +1015,13 @@
     }
 
     function finalizeCurrencyInput(input) {
-      if (!input.value.trim()) {
-        updateSummary();
-        return;
-      }
-      const num = parseCurrencyValue(input.value);
-      input.value = num.toLocaleString('en-US', { maximumFractionDigits: 2 });
+      if (!input.value.trim()) { updateSummary(); return; }
+      input.value = parseCurrencyValue(input.value).toLocaleString('en-US', { maximumFractionDigits: 2 });
       updateSummary();
     }
 
     function removeRow(id) {
-      const rows = document.querySelectorAll('.pol-row');
-      if (rows.length <= 1) {
-        return; // Kekalkan sekurang-kurangnya 1 baris
-      }
+      if (document.querySelectorAll('.pol-row').length <= 1) return;
       const el = document.getElementById(id);
       if (el) el.remove();
       updateSummary();
@@ -674,24 +1030,17 @@
     function updateSummary() {
       const rows = document.querySelectorAll('.pol-row');
       let total = 0;
-      rows.forEach(row => {
-        const val = parseCurrencyValue(row.querySelector('.field-kos').value);
-        total += val;
-      });
+      rows.forEach(row => total += parseCurrencyValue(row.querySelector('.field-kos').value));
       document.getElementById('summaryCount').textContent = rows.length;
       document.getElementById('summaryTotal').textContent = 'RM ' + total.toLocaleString('ms-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     function handleSubmit(e) {
       e.preventDefault();
-
       const seksyen = document.getElementById('seksyen').value;
       const unit = document.getElementById('unit').value;
       const namaPengisi = document.getElementById('namaPengisi').value.trim();
-
-      if (!seksyen || !unit || !namaPengisi) {
-        return;
-      }
+      if (!seksyen || !unit || !namaPengisi) return;
 
       const items = [];
       document.querySelectorAll('.pol-row').forEach(row => {
@@ -701,80 +1050,47 @@
           namaAktiviti: row.querySelector('.field-nama').value.trim(),
           kos: parseCurrencyValue(row.querySelector('.field-kos').value),
           bulan: row.querySelector('.field-bulan').value,
+          minggu: row.querySelector('.field-minggu').value,
+          status: row.querySelector('.field-status').value,
+          kosSebenar: parseCurrencyValue(row.querySelector('.field-kos-sebenar').value),
+          bulanSebenar: row.querySelector('.field-bulan-sebenar').value,
           catatan: row.querySelector('.field-catatan').value.trim()
         });
       });
 
-      const payload = {
-        seksyen,
-        unit,
-        namaPengisi,
-        mode: currentMode,
-        items
-      };
-
+      const payload = { seksyen, unit, namaPengisi, mode: currentMode, items };
       showLoading('Maklumat yang dihantar sedang disimpan.');
 
+      const onSuccess = (res) => {
+        hideLoading();
+        if (!res.success) { alert('Gagal menyimpan data: ' + res.error); return; }
+        lastSavedResponse = res;
+        showSuccessModal(res);
+      };
+
       if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler(res => {
-            hideLoading();
-            if (!res.success) {
-              alert('Gagal menyimpan data: ' + res.error);
-              return;
-            }
-            lastSavedResponse = res;
-            showSuccessModal(res);
-          })
-          .withFailureHandler(err => {
-            hideLoading();
-            alert('Ralat sistem: ' + err.message);
-          })
-          .savePolData(payload);
-      } else if (GAS_API_URL && !GAS_API_URL.includes('GANTI_DENGAN_ID_DEPLOYMENT_ANDA')) {
-        // Gunakan Content-Type text/plain untuk elak ralat CORS preflight di Apps Script
+        google.script.run.withSuccessHandler(onSuccess).withFailureHandler(err => {
+          hideLoading();
+          alert('Ralat sistem: ' + err.message);
+        }).savePolData(payload);
+      } else {
         fetch(GAS_API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         })
           .then(r => r.json())
-          .then(res => {
-            hideLoading();
-            if (!res.success) {
-              alert('Gagal menyimpan data: ' + res.error);
-              return;
-            }
-            lastSavedResponse = res;
-            showSuccessModal(res);
-          })
+          .then(onSuccess)
           .catch(err => {
             hideLoading();
             alert('Ralat menyambung ke API Google Sheets: ' + err.message);
           });
-      } else {
-        // Simulasi untuk pratonton UI
-        setTimeout(() => {
-          hideLoading();
-          const mockRes = {
-            success: true,
-            timestamp: new Date().toLocaleString('ms-MY'),
-            seksyen,
-            unit,
-            namaPengisi,
-            savedItems: items.map((it, idx) => ({ ...it, id: 'PREVIEW-' + (idx + 1) }))
-          };
-          lastSavedResponse = mockRes;
-          showSuccessModal(mockRes);
-        }, 700);
       }
     }
 
     function showSuccessModal(res) {
       document.getElementById('modalSubtitle').textContent = `${res.savedItems.length} program bagi ${res.unit} telah berjaya direkodkan pada ${res.timestamp}.`;
-
-      const tbody = document.getElementById('modalTableBody');
-      tbody.innerHTML = res.savedItems.map((it, idx) => `
+      document.getElementById('modalTableBody').innerHTML = res.savedItems.map((it, idx) => `
         <tr class="hover:bg-slate-50">
           <td class="p-3 font-medium">${idx + 1}</td>
           <td class="p-3">${escapeHtml(it.kategori)}</td>
@@ -783,7 +1099,6 @@
           <td class="p-3 text-center">${escapeHtml(it.bulan)}</td>
         </tr>
       `).join('');
-
       const modal = document.getElementById('successModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -796,27 +1111,15 @@
       modal.classList.remove('flex');
     }
 
-    // Muat turun simpanan sebagai CSV (boleh dibuka terus dalam Excel)
     function downloadCSV() {
       if (!lastSavedResponse) return;
-      const headers = ['Bil', 'ID Rekod', 'Seksyen', 'Unit', 'Nama Pengisi', 'Kategori', 'Nama Aktiviti', 'Anggaran Kos (RM)', 'Bulan Pelaksanaan', 'Catatan'];
+      const headers = ['Bil', 'ID Rekod', 'Seksyen', 'Unit', 'Nama Pengisi', 'Kategori', 'Nama Aktiviti', 'Anggaran Kos (RM)', 'Bulan', 'Minggu', 'Status', 'Kos Sebenar (RM)', 'Bulan Sebenar', 'Catatan'];
       const rows = lastSavedResponse.savedItems.map((it, idx) => [
-        idx + 1,
-        it.id,
-        lastSavedResponse.seksyen,
-        lastSavedResponse.unit,
-        lastSavedResponse.namaPengisi,
-        it.kategori,
-        it.namaAktiviti,
-        Number(it.kos).toFixed(2),
-        it.bulan,
-        it.catatan || '-'
+        idx + 1, it.id, lastSavedResponse.seksyen, lastSavedResponse.unit, lastSavedResponse.namaPengisi,
+        it.kategori, it.namaAktiviti, Number(it.kos).toFixed(2), it.bulan, it.minggu || 'Minggu 1',
+        it.status || 'Dalam Perancangan', Number(it.kosSebenar || 0).toFixed(2), it.bulanSebenar || '-', it.catatan || '-'
       ]);
-
-      const csvContent = [headers, ...rows]
-        .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
-        .join('\n');
-
+      const csvContent = [headers, ...rows].map(row => row.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -827,13 +1130,10 @@
       document.body.removeChild(link);
     }
 
-    // Cetak / Simpan sebagai PDF
     function printReceipt() {
       if (!lastSavedResponse) return;
       const total = lastSavedResponse.savedItems.reduce((sum, it) => sum + Number(it.kos || 0), 0);
-
-      const printArea = document.getElementById('printArea');
-      printArea.innerHTML = `
+      document.getElementById('printArea').innerHTML = `
         <h2 style="font-size:20px; font-weight:bold; margin-bottom:4px;">SALINAN REKOD PERANCANGAN POL TAHUN 2027</h2>
         <p style="font-size:12px; color:#475569; margin-bottom:16px;">Tarikh Hantar: ${lastSavedResponse.timestamp}</p>
         <table style="width:100%; font-size:12px; margin-bottom:16px; border-collapse:collapse;">
@@ -848,7 +1148,7 @@
               <th style="padding:8px; border:1px solid #94a3b8; text-align:center;">Kategori</th>
               <th style="padding:8px; border:1px solid #94a3b8; text-align:left;">Nama Aktiviti / Program</th>
               <th style="padding:8px; border:1px solid #94a3b8; text-align:right;">Anggaran Kos (RM)</th>
-              <th style="padding:8px; border:1px solid #94a3b8; text-align:center;">Bulan</th>
+              <th style="padding:8px; border:1px solid #94a3b8; text-align:center;">Bulan / Minggu</th>
               <th style="padding:8px; border:1px solid #94a3b8; text-align:center;">Catatan</th>
             </tr>
           </thead>
@@ -859,7 +1159,7 @@
                 <td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${escapeHtml(it.kategori)}</td>
                 <td style="padding:6px; border:1px solid #cbd5e1;">${escapeHtml(it.namaAktiviti)}</td>
                 <td style="padding:6px; border:1px solid #cbd5e1; text-align:right;">${Number(it.kos).toLocaleString('ms-MY', { minimumFractionDigits: 2 })}</td>
-                <td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${escapeHtml(it.bulan)}</td>
+                <td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${escapeHtml(it.bulan)} (${escapeHtml(it.minggu || 'Minggu 1')})</td>
                 <td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${escapeHtml(it.catatan || '-')}</td>
               </tr>
             `).join('')}
@@ -887,13 +1187,7 @@
       ov.classList.remove('flex');
     }
 
-    // =========================================================================
-    // FUNGSI PANEL ADMIN
-    // =========================================================================
-    const ALL_UNITS = ['Unit K', 'Unit H', 'Unit M', 'Unit UP', 'Unit L', 'Unit J', 'Unit IO'];
-    let adminOverviewData = null;
-    const ADMIN_PASSWORD = 'pol2027';
-
+    // PANEL ADMIN
     function ensureAdminUnitFilterOptions() {
       const filterSelect = document.getElementById('adminUnitFilter');
       if (!filterSelect) return;
@@ -905,16 +1199,12 @@
 
     function openAdminModal() {
       const loginModal = document.getElementById('adminLoginModal');
-      const passwordInput = document.getElementById('adminPasswordInput');
-      const errorEl = document.getElementById('adminLoginError');
-      if (passwordInput) passwordInput.value = '';
-      if (errorEl) errorEl.classList.add('hidden');
+      document.getElementById('adminPasswordInput').value = '';
+      document.getElementById('adminLoginError').classList.add('hidden');
       loginModal.classList.remove('hidden');
       loginModal.classList.add('flex');
       lucide.createIcons();
-      setTimeout(() => {
-        if (passwordInput) passwordInput.focus();
-      }, 100);
+      setTimeout(() => document.getElementById('adminPasswordInput').focus(), 100);
     }
 
     function closeAdminLoginModal() {
@@ -925,9 +1215,7 @@
 
     function verifyAdminPassword(e) {
       e.preventDefault();
-      const input = document.getElementById('adminPasswordInput').value;
-      const errorEl = document.getElementById('adminLoginError');
-      if (input === ADMIN_PASSWORD) {
+      if (document.getElementById('adminPasswordInput').value === ADMIN_PASSWORD) {
         closeAdminLoginModal();
         const modal = document.getElementById('adminModal');
         modal.classList.remove('hidden');
@@ -936,7 +1224,7 @@
         lucide.createIcons();
         fetchAdminOverview();
       } else {
-        errorEl.classList.remove('hidden');
+        document.getElementById('adminLoginError').classList.remove('hidden');
       }
     }
 
@@ -948,101 +1236,75 @@
 
     function fetchAdminOverview() {
       const tbody = document.getElementById('adminTableBody');
-      tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-500">Sedang memuat turun data semua unit...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="10" class="p-6 text-center text-slate-500">Sedang memuat turun data semua unit...</td></tr>';
+
+      const onSuccess = (res) => {
+        if (!res || !res.success) {
+          tbody.innerHTML = `<tr><td colspan="10" class="p-6 text-center text-rose-600">Ralat: ${escapeHtml(res ? res.error : 'Tiada respons')}</td></tr>`;
+          return;
+        }
+        adminOverviewData = res;
+        renderAdminSummaryAndFilter();
+        renderAdminTable();
+      };
 
       if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler(res => {
-            if (!res) {
-              tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-rose-600">Tiada respons diterima daripada Google Apps Script. Sila pastikan anda sudah Deploy versi baharu.</td></tr>';
-              return;
-            }
-            if (!res.success) {
-              tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-rose-600">Ralat: ${escapeHtml(res.error)}</td></tr>`;
-              return;
-            }
-            adminOverviewData = res;
-            renderAdminSummaryAndFilter();
-            renderAdminTable();
-          })
-          .withFailureHandler(err => {
-            tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-rose-600">Gagal menyambung ke server: ${escapeHtml(err.message)}</td></tr>`;
-          })
-          .getAdminOverview();
-      } else if (GAS_API_URL && !GAS_API_URL.includes('GANTI_DENGAN_ID_DEPLOYMENT_ANDA')) {
+        google.script.run.withSuccessHandler(onSuccess).withFailureHandler(err => {
+          tbody.innerHTML = `<tr><td colspan="10" class="p-6 text-center text-rose-600">Gagal: ${escapeHtml(err.message)}</td></tr>`;
+        }).getAdminOverview();
+      } else {
         fetch(`${GAS_API_URL}?action=getAdminOverview`)
           .then(r => r.json())
-          .then(res => {
-            if (!res || !res.success) {
-              tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-rose-600">Ralat: ${escapeHtml(res ? res.error : 'Tiada respons')}</td></tr>`;
-              return;
-            }
-            adminOverviewData = res;
-            renderAdminSummaryAndFilter();
-            renderAdminTable();
-          })
+          .then(onSuccess)
           .catch(err => {
-            tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-rose-600">Gagal menyambung ke API server: ${escapeHtml(err.message)}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="10" class="p-6 text-center text-rose-600">Gagal: ${escapeHtml(err.message)}</td></tr>`;
           });
-      } else {
-        // Simulasi untuk pratonton tempatan
-        setTimeout(() => {
-          adminOverviewData = {
-            success: true,
-            unitStatuses: ALL_UNITS.map((u, idx) => ({
-              unit: u,
-              submitted: idx < 2,
-              count: idx < 2 ? 1 : 0,
-              totalKos: idx === 0 ? 5000 : (idx === 1 ? 10000 : 0),
-              lastUpdated: idx < 2 ? new Date().toLocaleString('ms-MY') : '-'
-            })),
-            allItems: [
-              {
-                id: 'DEMO-1',
-                tarikh: new Date().toLocaleString('ms-MY'),
-                seksyen: 'Seksyen Hal Ehwal Kabinet',
-                unit: 'Unit K',
-                namaPengisi: 'Contoh Pengisi 1',
-                kategori: 'Bengkel',
-                namaAktiviti: 'Bengkel Pemantapan Dasar (Pratonton)',
-                kos: 5000,
-                bulan: 'Mac 2027',
-                catatan: 'Data contoh pratonton tempatan'
-              },
-              {
-                id: 'DEMO-2',
-                tarikh: new Date().toLocaleString('ms-MY'),
-                seksyen: 'Seksyen Hal Ehwal Perhubungan Antara Kerajaan',
-                unit: 'Unit H',
-                namaPengisi: 'Contoh Pengisi 2',
-                kategori: 'Kursus',
-                namaAktiviti: 'Kursus Kepimpinan Strategik (Pratonton)',
-                kos: 10000,
-                bulan: 'Jun 2027',
-                catatan: '-'
-              }
-            ]
-          };
-          renderAdminSummaryAndFilter();
-          renderAdminTable();
-        }, 400);
       }
     }
 
     function renderAdminSummaryAndFilter() {
+      const statsEl = document.getElementById('adminStatsCards');
       const grid = document.getElementById('adminUnitStatusGrid');
-      if (!grid || !adminOverviewData) return;
+      if (!adminOverviewData) return;
+
+      const items = adminOverviewData.allItems || [];
+      const totalAnggaran = items.reduce((s, it) => s + Number(it.kos || 0), 0);
+      const totalSebenar = items.reduce((s, it) => s + Number(it.kosSebenar || 0), 0);
+      const pct = totalAnggaran > 0 ? Math.round((totalSebenar / totalAnggaran) * 100) : 0;
+      const selesaiCount = items.filter(it => it.status === 'Selesai').length;
+      const activeCount = items.filter(it => it.status !== 'Batal' && it.status !== 'Selesai').length;
+      const submittedUnits = adminOverviewData.unitStatuses.filter(u => u.submitted).length;
+
+      statsEl.innerHTML = `
+        <div class="rounded-2xl bg-slate-900 text-white p-3.5 shadow">
+          <p class="text-[10px] uppercase tracking-wider text-slate-300 font-semibold">Jumlah Anggaran Kos</p>
+          <p class="text-lg font-extrabold mt-0.5">RM ${totalAnggaran.toLocaleString('ms-MY', { maximumFractionDigits: 0 })}</p>
+          <p class="text-[10px] text-slate-300 mt-0.5">${items.length} program keseluruhan</p>
+        </div>
+        <div class="rounded-2xl bg-emerald-600 text-white p-3.5 shadow">
+          <p class="text-[10px] uppercase tracking-wider text-emerald-100 font-semibold">Kos Sebenar Dibelanja</p>
+          <p class="text-lg font-extrabold mt-0.5">RM ${totalSebenar.toLocaleString('ms-MY', { maximumFractionDigits: 0 })}</p>
+          <p class="text-[10px] text-emerald-100 mt-0.5">${pct}% daripada anggaran</p>
+        </div>
+        <div class="rounded-2xl bg-blue-600 text-white p-3.5 shadow">
+          <p class="text-[10px] uppercase tracking-wider text-blue-100 font-semibold">Status Program</p>
+          <p class="text-lg font-extrabold mt-0.5">${selesaiCount} Selesai</p>
+          <p class="text-[10px] text-blue-100 mt-0.5">${activeCount} belum selesai / dirancang</p>
+        </div>
+        <div class="rounded-2xl bg-indigo-600 text-white p-3.5 shadow">
+          <p class="text-[10px] uppercase tracking-wider text-indigo-100 font-semibold">Status Unit Menghantar</p>
+          <p class="text-lg font-extrabold mt-0.5">${submittedUnits} / ${ALL_UNITS.length} Unit</p>
+          <p class="text-[10px] text-indigo-100 mt-0.5">Pemantauan aktif 2027</p>
+        </div>
+      `;
 
       grid.innerHTML = adminOverviewData.unitStatuses.map(st => {
-        const badgeClass = st.submitted
-          ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-900'
-          : 'bg-rose-500/10 border-rose-500/30 text-rose-800';
-        const statusText = st.submitted ? `${st.count} rekod` : 'Belum hantar';
+        const badgeClass = st.submitted ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-900' : 'bg-rose-500/10 border-rose-500/30 text-rose-800';
         return `
           <div class="rounded-2xl border p-2.5 text-center ${badgeClass}">
             <p class="text-xs font-extrabold">${escapeHtml(st.unit)}</p>
-            <p class="text-[11px] font-semibold mt-0.5">${statusText}</p>
-            <p class="text-[10px] opacity-80">RM ${Number(st.totalKos || 0).toLocaleString('ms-MY', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</p>
+            <p class="text-[11px] font-semibold mt-0.5">${st.submitted ? `${st.count} rekod` : 'Belum hantar'}</p>
+            <p class="text-[10px] opacity-80 truncate">RM ${Number(st.totalKos || 0).toLocaleString('ms-MY', { maximumFractionDigits: 0 })}</p>
           </div>
         `;
       }).join('');
@@ -1052,74 +1314,141 @@
 
     function renderAdminTable() {
       const tbody = document.getElementById('adminTableBody');
-      if (!tbody) return;
       if (!adminOverviewData || !adminOverviewData.allItems) {
-        tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-500">Tiada data ditemui.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="10" class="p-6 text-center text-slate-500">Tiada data ditemui.</td></tr>';
         return;
       }
-
       const filterUnit = document.getElementById('adminUnitFilter').value || 'ALL';
-      const filtered = filterUnit === 'ALL'
-        ? adminOverviewData.allItems
-        : adminOverviewData.allItems.filter(it => it.unit === filterUnit);
-
+      const filtered = filterUnit === 'ALL' ? adminOverviewData.allItems : adminOverviewData.allItems.filter(it => it.unit === filterUnit);
       if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-500">Tiada rekod bagi unit yang dipilih.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="10" class="p-6 text-center text-slate-500">Tiada rekod bagi unit yang dipilih.</td></tr>';
         return;
       }
-
-      tbody.innerHTML = filtered.map((it, idx) => `
-        <tr class="hover:bg-slate-50/90">
-          <td class="p-3 text-center font-medium">${idx + 1}</td>
-          <td class="p-3 font-semibold whitespace-nowrap">${escapeHtml(it.unit)}</td>
-          <td class="p-3 whitespace-nowrap">${escapeHtml(it.kategori)}</td>
-          <td class="p-3 font-medium text-slate-900">${escapeHtml(it.namaAktiviti)}</td>
-          <td class="p-3 text-right font-semibold whitespace-nowrap">${Number(it.kos || 0).toLocaleString('ms-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-          <td class="p-3 text-center whitespace-nowrap">${escapeHtml(it.bulan)}</td>
-          <td class="p-3 whitespace-nowrap">${escapeHtml(it.namaPengisi)}</td>
-          <td class="p-3 text-slate-600">${escapeHtml(it.catatan || '-')}</td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = filtered.map((it, idx) => {
+        const statusColor = it.status === 'Selesai'
+          ? 'bg-emerald-100 text-emerald-800'
+          : (it.status === 'Batal' ? 'bg-rose-100 text-rose-700' : (it.status === 'Ditunda' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'));
+        return `
+          <tr class="hover:bg-slate-50/90">
+            <td class="p-3 text-center font-medium">${idx + 1}</td>
+            <td class="p-3 font-semibold whitespace-nowrap">${escapeHtml(it.unit)}</td>
+            <td class="p-3 whitespace-nowrap">${escapeHtml(it.kategori)}</td>
+            <td class="p-3 font-medium text-slate-900">${escapeHtml(it.namaAktiviti)}</td>
+            <td class="p-3 text-right font-semibold whitespace-nowrap">${Number(it.kos || 0).toLocaleString('ms-MY', { minimumFractionDigits: 2 })}</td>
+            <td class="p-3 text-right font-semibold text-emerald-700 whitespace-nowrap">${Number(it.kosSebenar || 0).toLocaleString('ms-MY', { minimumFractionDigits: 2 })}</td>
+            <td class="p-3 text-center whitespace-nowrap">${escapeHtml(it.bulan)}<br><span class="text-[10px] text-slate-500">${escapeHtml(it.minggu || 'Minggu 1')}</span></td>
+            <td class="p-3 text-center whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${statusColor}">${escapeHtml(it.status || 'Dalam Perancangan')}</span></td>
+            <td class="p-3 whitespace-nowrap">${escapeHtml(it.namaPengisi)}</td>
+            <td class="p-3 text-slate-600">${escapeHtml(it.catatan || '-')}</td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function downloadAdminCSV() {
-      if (!adminOverviewData || !adminOverviewData.allItems || adminOverviewData.allItems.length === 0) {
-        return;
-      }
-
+      if (!adminOverviewData || !adminOverviewData.allItems || adminOverviewData.allItems.length === 0) return;
       const filterUnit = document.getElementById('adminUnitFilter').value || 'ALL';
-      const filtered = filterUnit === 'ALL'
-        ? adminOverviewData.allItems
-        : adminOverviewData.allItems.filter(it => it.unit === filterUnit);
-
-      const headers = ['Bil', 'ID Rekod', 'Tarikh Kemaskini', 'Seksyen', 'Unit', 'Nama Pengisi', 'Kategori', 'Nama Aktiviti / Program', 'Anggaran Kos (RM)', 'Bulan Pelaksanaan', 'Catatan'];
+      const filtered = filterUnit === 'ALL' ? adminOverviewData.allItems : adminOverviewData.allItems.filter(it => it.unit === filterUnit);
+      const headers = ['Bil', 'ID Rekod', 'Tarikh Kemaskini', 'Seksyen', 'Unit', 'Nama Pengisi', 'Kategori', 'Nama Aktiviti / Program', 'Anggaran Kos (RM)', 'Bulan', 'Minggu', 'Status', 'Kos Sebenar (RM)', 'Bulan Sebenar', 'Catatan'];
       const rows = filtered.map((it, idx) => [
-        idx + 1,
-        it.id,
-        it.tarikh,
-        it.seksyen,
-        it.unit,
-        it.namaPengisi,
-        it.kategori,
-        it.namaAktiviti,
-        Number(it.kos || 0).toFixed(2),
-        it.bulan,
-        it.catatan || '-'
+        idx + 1, it.id, it.tarikh, it.seksyen, it.unit, it.namaPengisi, it.kategori, it.namaAktiviti,
+        Number(it.kos || 0).toFixed(2), it.bulan, it.minggu || 'Minggu 1', it.status || 'Dalam Perancangan',
+        Number(it.kosSebenar || 0).toFixed(2), it.bulanSebenar || '-', it.catatan || '-'
       ]);
-
-      const csvContent = [headers, ...rows]
-        .map(row => row.map(cell => `"${String(cell || '').replace(/"/g, '""')}"`).join(','))
-        .join('\n');
-
+      const csvContent = [headers, ...rows].map(row => row.map(c => `"${String(c || '').replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      const suffix = filterUnit === 'ALL' ? 'SEMUA_UNIT' : filterUnit.replace(/\s+/g, '_');
-      link.setAttribute('download', `POL2027_ADMIN_${suffix}.csv`);
+      link.setAttribute('download', `POL2027_ADMIN_${filterUnit === 'ALL' ? 'SEMUA_UNIT' : filterUnit.replace(/\s+/g, '_')}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+    }
+
+    // TAKWIM BERSEPADU
+    function fetchTakwimData() {
+      const grid = document.getElementById('takwimGrid');
+      grid.innerHTML = '<div class="col-span-full p-8 text-center text-sm text-slate-500">Sedang memuat turun takwim keseluruhan BKPP...</div>';
+      const onSuccess = (res) => {
+        if (!res || !res.success) {
+          grid.innerHTML = '<div class="col-span-full p-8 text-center text-sm text-rose-600">Gagal memuat turun takwim.</div>';
+          return;
+        }
+        takwimItems = res.allItems || [];
+        renderTakwim();
+      };
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run.withSuccessHandler(onSuccess).getAdminOverview();
+      } else {
+        fetch(`${GAS_API_URL}?action=getTakwim`).then(r => r.json()).then(onSuccess).catch(() => {
+          grid.innerHTML = '<div class="col-span-full p-8 text-center text-sm text-rose-600">Ralat menyambung ke API takwim.</div>';
+        });
+      }
+    }
+
+    function getQuarterOfMonth(m) {
+      if (['Januari 2027', 'Februari 2027', 'Mac 2027'].includes(m)) return 'Q1';
+      if (['April 2027', 'Mei 2027', 'Jun 2027'].includes(m)) return 'Q2';
+      if (['Julai 2027', 'Ogos 2027', 'September 2027'].includes(m)) return 'Q3';
+      return 'Q4';
+    }
+
+    function renderTakwim() {
+      const grid = document.getElementById('takwimGrid');
+      const qFilter = document.getElementById('takwimQuarterFilter').value;
+      const uFilter = document.getElementById('takwimUnitFilter').value;
+      const overlapBanner = document.getElementById('takwimOverlapBanner');
+      const overlapText = document.getElementById('takwimOverlapText');
+
+      const visibleMonths = MONTHS.filter(m => qFilter === 'ALL' || getQuarterOfMonth(m) === qFilter);
+      const filteredItems = takwimItems.filter(it => (uFilter === 'ALL' || it.unit === uFilter) && it.status !== 'Batal');
+
+      const slotCounts = {};
+      filteredItems.forEach(it => {
+        const key = `${it.bulan}|${it.minggu || 'Minggu 1'}`;
+        slotCounts[key] = (slotCounts[key] || 0) + 1;
+      });
+      const overlaps = Object.entries(slotCounts).filter(([, cnt]) => cnt > 1);
+
+      if (overlaps.length > 0 && uFilter === 'ALL') {
+        overlapBanner.classList.remove('hidden');
+        overlapText.textContent = `Perhatian: Dikesan ${overlaps.length} slot (Bulan & Minggu) yang mempunyai lebih daripada 1 program serentak.`;
+      } else {
+        overlapBanner.classList.add('hidden');
+      }
+
+      grid.innerHTML = visibleMonths.map(month => {
+        const monthItems = filteredItems
+          .filter(it => it.bulan === month)
+          .sort((a, b) => String(a.minggu || 'Minggu 1').localeCompare(String(b.minggu || 'Minggu 1')));
+
+        const bodyHtml = monthItems.length === 0
+          ? '<p class="text-[11px] text-slate-400 italic py-2">Tiada program dijadualkan.</p>'
+          : monthItems.map(it => {
+              const isOverlap = uFilter === 'ALL' && (slotCounts[`${it.bulan}|${it.minggu || 'Minggu 1'}`] || 0) > 1;
+              return `
+                <div class="p-2.5 rounded-xl border text-xs ${isOverlap ? 'bg-amber-50 border-amber-400/70' : 'bg-white/85 border-slate-200/80'}">
+                  <div class="flex items-center justify-between gap-1 mb-0.5">
+                    <span class="font-bold text-indigo-700">${escapeHtml(it.unit)}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-semibold text-slate-700">${escapeHtml(it.minggu || 'Minggu 1')}</span>
+                  </div>
+                  <p class="font-semibold text-slate-900 leading-snug">${escapeHtml(it.namaAktiviti)}</p>
+                  <p class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(it.kategori)} &bull; ${escapeHtml(it.status || 'Dalam Perancangan')}</p>
+                </div>
+              `;
+            }).join('');
+
+        return `
+          <div class="glass-card rounded-2xl p-4 border border-white/80 flex flex-col">
+            <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-slate-200/80">
+              <h3 class="text-sm font-extrabold text-slate-900">${month}</h3>
+              <span class="px-2 py-0.5 rounded-full bg-slate-900/10 text-[10px] font-bold text-slate-700">${monthItems.length} program</span>
+            </div>
+            <div class="space-y-2 flex-1">${bodyHtml}</div>
+          </div>
+        `;
+      }).join('');
     }
 
     function escapeHtml(text) {
