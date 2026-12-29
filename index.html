@@ -12,6 +12,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js untuk Dashboard Super Admin -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   <style>
     :root {
@@ -115,45 +117,37 @@
   </div>
 
   <!-- =================================================================== -->
-  <!-- 1. SKRIN LOG MASUK & DAFTAR AKAUN                                   -->
+  <!-- SEKSYEN 1: LOG MASUK & DAFTAR AKAUN (#authSection)                  -->
   <!-- =================================================================== -->
   <div id="authSection" class="w-full max-w-md no-print">
-    <div class="glass-panel rounded-3xl p-6 sm:p-8">
+    <div class="glass-panel rounded-3xl p-6 sm:p-8 shadow-2xl border border-white/80">
       <div class="text-center mb-6">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-600/10 text-blue-800 border border-blue-600/20 text-[11px] font-bold tracking-wider uppercase mb-2">
-          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-600/15 text-blue-900 text-[10px] font-extrabold uppercase tracking-wider mb-3">
+          <i data-lucide="shield" class="w-3.5 h-3.5"></i>
           Akses Pengguna Berdaftar
         </span>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-          Portal POL BKPP JPM
-        </h1>
-        <p class="text-xs sm:text-sm text-slate-600 mt-1">
-          Sila log masuk atau daftar akaun baharu untuk meneruskan.
-        </p>
+        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Portal POL BKPP JPM</h1>
+        <p class="text-xs text-slate-600 mt-1">Pelan Operasi Latihan &bull; Perancangan &amp; Pemantauan</p>
       </div>
 
-      <!-- Tab Log Masuk / Daftar -->
-      <div class="bg-slate-900/10 p-1 rounded-2xl grid grid-cols-2 mb-5">
-        <button id="authTabLogin" type="button" onclick="switchAuthTab('login')" class="segmented-btn active py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 transition">
-          Log Masuk
-        </button>
-        <button id="authTabRegister" type="button" onclick="switchAuthTab('register')" class="segmented-btn py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 transition">
-          Daftar Akaun
-        </button>
+      <!-- Segmented Tab: Log Masuk / Daftar -->
+      <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-900/10 mb-5">
+        <button type="button" id="authTabLogin" onclick="switchAuthTab('login')" class="segmented-btn active py-2 rounded-xl text-xs font-bold text-slate-700 transition">Log Masuk</button>
+        <button type="button" id="authTabRegister" onclick="switchAuthTab('register')" class="segmented-btn py-2 rounded-xl text-xs font-bold text-slate-700 transition">Daftar Akaun</button>
       </div>
 
       <!-- Borang Log Masuk -->
       <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Emel Rasmi</label>
-          <input type="email" id="loginEmail" required placeholder="nama@kabinet.gov.my" class="glass-input w-full rounded-2xl px-4 py-3 text-sm text-slate-900">
+          <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Emel Rasmi</label>
+          <input type="email" id="loginEmail" required placeholder="nama@kabinet.gov.my" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400">
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Kata Laluan</label>
-          <input type="password" id="loginPassword" required placeholder="Masukkan kata laluan" class="glass-input w-full rounded-2xl px-4 py-3 text-sm text-slate-900">
+          <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Kata Laluan</label>
+          <input type="password" id="loginPassword" required placeholder="Masukkan kata laluan..." class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400">
         </div>
         <p id="loginError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
-        <button type="submit" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-blue-700 text-white text-sm font-bold shadow-lg transition active:scale-[0.99]">
+        <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-slate-900 to-blue-900 hover:from-slate-800 hover:to-blue-800 text-white text-sm font-bold shadow-lg transition">
           Log Masuk ke Portal
         </button>
       </form>
@@ -161,16 +155,16 @@
       <!-- Borang Daftar Akaun -->
       <form id="registerForm" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Nama Penuh</label>
-          <input type="text" id="regName" required placeholder="Contoh: Ahmad bin Ali" class="glass-input w-full rounded-2xl px-4 py-2.5 text-sm text-slate-900">
+          <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Nama Penuh *</label>
+          <input type="text" id="regName" required placeholder="Contoh: Ahmad bin Ali" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-slate-900">
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Emel Rasmi</label>
-          <input type="email" id="regEmail" required placeholder="nama@kabinet.gov.my" class="glass-input w-full rounded-2xl px-4 py-2.5 text-sm text-slate-900">
+          <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Emel Rasmi *</label>
+          <input type="email" id="regEmail" required placeholder="nama@kabinet.gov.my" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-slate-900">
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Unit *</label>
-          <select id="regUnit" required class="glass-input w-full rounded-2xl px-4 py-2.5 text-sm text-slate-900">
+          <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Unit *</label>
+          <select id="regUnit" required class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-900">
             <option value="">-- Pilih Unit --</option>
             <option value="Unit K">Unit K</option>
             <option value="Unit H">Unit H</option>
@@ -182,281 +176,266 @@
           </select>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Kata Laluan (min. 6 aksara)</label>
-          <input type="password" id="regPassword" required minlength="6" placeholder="Cipta kata laluan" class="glass-input w-full rounded-2xl px-4 py-2.5 text-sm text-slate-900">
+          <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Kata Laluan (Min. 6 aksara) *</label>
+          <input type="password" id="regPassword" required minlength="6" placeholder="Cipta kata laluan..." class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-slate-900">
         </div>
         <p id="regError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
-        <button type="submit" class="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-lg transition active:scale-[0.99]">
-          Daftar &amp; Masuk Portal
+        <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-sm font-bold shadow-lg transition">
+          Daftar Akaun Baharu
         </button>
       </form>
 
-      <!-- Butang Akses Super Admin (Hanya di Halaman Log Masuk) -->
-      <div class="mt-5 pt-4 border-t border-slate-300/60 flex justify-center">
-        <button type="button" onclick="openAdminModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900/10 hover:bg-slate-900 hover:text-white text-slate-700 text-xs font-bold transition">
-          <i data-lucide="shield-check" class="w-4 h-4"></i>
-          Log Masuk Super Admin
+      <!-- Butang Super Admin (Hanya di Halaman Log Masuk) -->
+      <div class="mt-6 pt-4 border-t border-slate-300/60 text-center">
+        <button type="button" onclick="openAdminModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900/10 hover:bg-slate-900/20 text-slate-800 text-xs font-bold transition">
+          <i data-lucide="shield-check" class="w-4 h-4 text-slate-700"></i>
+          Akses Super Admin
         </button>
       </div>
     </div>
   </div>
 
   <!-- =================================================================== -->
-  <!-- 2. PORTAL UTAMA (SELEPAS LOG MASUK)                                 -->
+  <!-- SEKSYEN 2: PORTAL PIC (KAD SELAMAT DATANG & 3 KAD KPI MODUL)        -->
   <!-- =================================================================== -->
   <div id="portalSection" class="hidden w-full max-w-6xl no-print">
-
-    <!-- Kad Selamat Datang (Gradien Moden) -->
-    <div class="rounded-3xl p-6 sm:p-8 mb-6 text-white shadow-2xl bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-800 border border-white/20 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <!-- Kad Selamat Datang -->
+    <div class="rounded-3xl p-6 sm:p-8 mb-6 text-white shadow-2xl bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 border border-white/20 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-semibold mb-3">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          Portal POL BKPP JPM &bull; Aktif Merentas Tahun
+        <p class="text-xs font-semibold uppercase tracking-widest text-blue-300">Selamat Datang ke Portal POL BKPP</p>
+        <h2 id="welcomeUserName" class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">Pengguna</h2>
+        <div class="mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-bold">
+          <i data-lucide="building-2" class="w-3.5 h-3.5 text-emerald-300"></i>
+          <span id="welcomeUserUnitBadge">Unit: -</span>
         </div>
-        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
-          Selamat Datang, <span id="welcomeUserName">Pengguna</span>
-        </h1>
-        <p class="text-xs sm:text-sm font-semibold text-blue-200 mt-1" id="welcomeUserUnitBadge">Unit: -</p>
-        <p class="text-sm text-blue-100 mt-1.5 max-w-2xl">
-          Urus cadangan Pelan Operasi Latihan (POL) unit anda, kemaskini kemajuan pelaksanaan program yang telah diluluskan, dan rujuk takwim bersepadu BKPP di satu tempat.
-        </p>
       </div>
-      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-        <button type="button" onclick="handleLogout()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-rose-500/85 hover:bg-rose-600 text-white text-xs font-bold shadow transition">
-          <i data-lucide="log-out" class="w-4 h-4"></i>
-          Log Keluar
-        </button>
-      </div>
+      <button type="button" onclick="handleLogout()" class="self-start sm:self-center inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-rose-500/80 border border-white/25 text-white text-xs font-bold transition">
+        <i data-lucide="log-out" class="w-4 h-4"></i>
+        Log Keluar
+      </button>
     </div>
 
-    <!-- 3 Kad KPI Akses Pantas (Shading Gradien Lembut) -->
+    <!-- 3 Kad KPI Modul Utama -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-      <!-- Kad 1 -->
-      <button type="button" onclick="openPortalView('cadangan')" id="kpiCardCadangan" class="text-left rounded-3xl p-5 sm:p-6 hover:scale-[1.01] transition-all border-2 border-blue-200/80 bg-gradient-to-br from-white/90 via-blue-50/90 to-sky-100/85 shadow-lg backdrop-blur-xl">
-        <div class="flex items-start justify-between gap-3 mb-3">
-          <div class="w-12 h-12 rounded-2xl bg-blue-600/15 text-blue-700 flex items-center justify-center shrink-0">
-            <i data-lucide="file-plus-2" class="w-6 h-6"></i>
-          </div>
-          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-600/10 text-blue-800 border border-blue-200">Modul 1</span>
+      <button type="button" id="kpiCardCadangan" onclick="openPortalView('cadangan')" class="text-left rounded-3xl p-5 bg-gradient-to-br from-blue-50/95 via-white/90 to-sky-100/90 border border-blue-200/80 shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition">
+        <div class="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center mb-3 shadow">
+          <i data-lucide="file-plus-2" class="w-5 h-5"></i>
         </div>
-        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Senarai Cadangan POL Unit</h2>
-        <p class="text-xs text-slate-600 mt-1">Isi &amp; simpan cadangan program mengikut tahun. Senarai program akan dipaparkan di bawah beserta status pengesahan.</p>
+        <h3 class="text-base font-extrabold text-blue-950">Modul 1: Cadangan POL</h3>
+        <p class="text-xs text-slate-600 mt-1">Isi dan simpan senarai cadangan program unit anda.</p>
       </button>
 
-      <!-- Kad 2 -->
-      <button type="button" onclick="openPortalView('pemantauan')" id="kpiCardPemantauan" class="text-left rounded-3xl p-5 sm:p-6 hover:scale-[1.01] transition-all border-2 border-emerald-200/80 bg-gradient-to-br from-white/90 via-emerald-50/90 to-teal-100/85 shadow-lg backdrop-blur-xl">
-        <div class="flex items-start justify-between gap-3 mb-3">
-          <div class="w-12 h-12 rounded-2xl bg-emerald-600/15 text-emerald-700 flex items-center justify-center shrink-0">
-            <i data-lucide="activity" class="w-6 h-6"></i>
-          </div>
-          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-600/10 text-emerald-800 border border-emerald-200">Modul 2</span>
+      <button type="button" id="kpiCardPemantauan" onclick="openPortalView('pemantauan')" class="text-left rounded-3xl p-5 bg-gradient-to-br from-emerald-50/95 via-white/90 to-teal-100/90 border border-emerald-200/80 shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition">
+        <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center mb-3 shadow">
+          <i data-lucide="activity" class="w-5 h-5"></i>
         </div>
-        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Pemantauan POL Diluluskan</h2>
-        <p class="text-xs text-slate-600 mt-1">Kemaskini status pelaksanaan, kos sebenar (RM), bulan sebenar &amp; catatan bagi POL yang telah diluluskan.</p>
+        <h3 class="text-base font-extrabold text-emerald-950">Modul 2: Pemantauan</h3>
+        <p class="text-xs text-slate-600 mt-1">Kemaskini status &amp; kos sebenar program yang disahkan.</p>
       </button>
 
-      <!-- Kad 3 -->
-      <button type="button" onclick="openPortalView('takwim')" id="kpiCardTakwim" class="text-left rounded-3xl p-5 sm:p-6 hover:scale-[1.01] transition-all border-2 border-indigo-200/80 bg-gradient-to-br from-white/90 via-indigo-50/90 to-violet-100/85 shadow-lg backdrop-blur-xl">
-        <div class="flex items-start justify-between gap-3 mb-3">
-          <div class="w-12 h-12 rounded-2xl bg-indigo-600/15 text-indigo-700 flex items-center justify-center shrink-0">
-            <i data-lucide="calendar-range" class="w-6 h-6"></i>
-          </div>
-          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-600/10 text-indigo-800 border border-indigo-200">Modul 3</span>
+      <button type="button" id="kpiCardTakwim" onclick="openPortalView('takwim')" class="text-left rounded-3xl p-5 bg-gradient-to-br from-indigo-50/95 via-white/90 to-violet-100/90 border border-indigo-200/80 shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition">
+        <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mb-3 shadow">
+          <i data-lucide="calendar-days" class="w-5 h-5"></i>
         </div>
-        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Takwim POL BKPP</h2>
-        <p class="text-xs text-slate-600 mt-1">Lihat jadual keseluruhan POL yang telah disahkan merentas semua 7 unit bagi mengelakkan pertindihan tarikh.</p>
+        <h3 class="text-base font-extrabold text-indigo-950">Modul 3: Takwim POL</h3>
+        <p class="text-xs text-slate-600 mt-1">Paparan takwim bersepadu 12 bulan semua unit BKPP.</p>
       </button>
     </div>
 
-    <!-- ================================================================= -->
-    <!-- PAPARAN 1: SENARAI CADANGAN POL UNIT                              -->
-    <!-- ================================================================= -->
-    <section id="viewCadangan" class="hidden glass-panel rounded-3xl p-6 sm:p-8">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 pb-4 border-b border-slate-300/60">
+    <!-- MODUL 1: BORANG CADANGAN POL -->
+    <section id="viewCadangan" class="hidden glass-panel rounded-3xl p-5 sm:p-7 mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <h2 class="text-xl font-extrabold text-slate-900">Senarai Cadangan POL Unit</h2>
-          <p class="text-xs text-slate-600 mt-0.5">Sila isikan maklumat aktiviti/ program di bawah dan tekan butang simpan. Aktiviti/ Program yang telah disahkan akan bertukar status kepada <strong>Telah Disahkan</strong>.</p>
+          <h2 class="text-lg font-extrabold text-slate-900">Senarai Cadangan POL Unit</h2>
+          <p class="text-xs text-slate-600 mt-0.5">Sila isikan maklumat aktiviti/ program di bawah dan tekan butang simpan. Aktiviti/ Program yang telah disahkan akan bertukar status kepada Telah Disahkan.</p>
         </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <!-- Penapis Tahun (Bermula 2027) -->
-          <div class="inline-flex items-center gap-1.5 bg-white/80 border border-slate-300 rounded-xl px-3 py-1.5">
-            <span class="text-[11px] font-bold text-slate-600 uppercase">Tahun:</span>
-            <select id="filterTahun" onchange="updateYearLabels(); fetchSavedUnitList();" class="text-xs font-extrabold text-slate-900 bg-transparent focus:outline-none">
-              <option value="2027" selected>2027</option>
-              <option value="2028">2028</option>
-              <option value="2029">2029</option>
-              <option value="2030">2030</option>
-            </select>
-          </div>
+        <div class="flex items-center gap-2">
+          <label class="text-[11px] font-bold text-slate-600">Tahun:</label>
+          <select id="filterTahun" onchange="updateYearLabels(); fetchSavedUnitList();" class="glass-input rounded-xl px-3 py-1.5 text-xs font-bold text-slate-900">
+            <option value="2027" selected>2027</option>
+            <option value="2028">2028</option>
+            <option value="2029">2029</option>
+            <option value="2030">2030</option>
+          </select>
         </div>
       </div>
 
-      <form id="polForm" onsubmit="handleSubmit(event)">
-        <div class="mb-4 flex items-center justify-between gap-3 flex-wrap">
-          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
-            <i data-lucide="layers" class="w-5 h-5 text-blue-600"></i>
-            Isi Cadangan Program (Satu Persatu)
-          </h3>
-        </div>
-
-        <div id="rowsContainer" class="space-y-3 mb-5"></div>
-
-        <div class="flex flex-wrap items-center justify-end gap-2">
-          <button type="button" id="btnCancelEdit" onclick="cancelEditItem()" class="hidden inline-flex items-center justify-center gap-1.5 px-5 py-3.5 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-bold transition">
-            Batal Edit
+      <form id="polForm" onsubmit="handleSubmit(event)" class="space-y-4">
+        <div id="rowsContainer" class="space-y-3"></div>
+        <div class="flex flex-wrap items-center justify-end gap-3 pt-1">
+          <button type="button" id="btnCancelEdit" onclick="cancelEditItem()" class="hidden px-4 py-2.5 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">
+            Batal Kemaskini
           </button>
-          <button type="submit" id="btnSubmit" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:via-indigo-700 hover:to-purple-700 text-white text-sm font-bold shadow-lg shadow-indigo-600/25 transition active:scale-95">
+          <button type="submit" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white text-xs sm:text-sm font-bold shadow-lg shadow-blue-600/20 transition">
             <i data-lucide="save" class="w-4 h-4"></i>
             <span id="btnSubmitText">Simpan Program</span>
           </button>
         </div>
       </form>
 
-      <!-- Senarai Program Yang Telah Disimpan (Bawah Borang) -->
-      <div class="mt-8 pt-6 border-t border-slate-300/60">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
-            <i data-lucide="list-checks" class="w-5 h-5 text-slate-700"></i>
-            Senarai Program Yang Telah Disimpan
-          </h3>
-          <button type="button" onclick="fetchSavedUnitList()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            Muat Semula Senarai
-          </button>
-        </div>
-
-        <!-- Ringkasan Jumlah Keseluruhan Rekod Tersimpan -->
-        <div class="grid grid-cols-2 gap-3 mb-4">
-          <div class="rounded-2xl bg-white/80 border border-slate-200 p-4">
-            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Jumlah Program Disimpan</p>
-            <p id="savedTotalCount" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
-          </div>
-          <div class="rounded-2xl bg-blue-50/90 border border-blue-200 p-4">
-            <p class="text-[10px] font-bold uppercase tracking-wider text-blue-700">Jumlah Anggaran Kos</p>
-            <p id="savedTotalKos" class="text-2xl font-extrabold text-blue-900 mt-0.5">RM 0.00</p>
+      <!-- Senarai Rekod Unit Yang Telah Disimpan -->
+      <div class="mt-7 pt-5 border-t border-slate-300/60">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <h3 class="text-sm font-extrabold text-slate-900">Senarai Program Tersimpan</h3>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="px-3 py-1 rounded-xl bg-slate-900 text-white font-bold">Jumlah Program: <span id="savedTotalCount">0</span></span>
+            <span class="px-3 py-1 rounded-xl bg-blue-100 text-blue-900 font-bold">Jumlah Anggaran: <span id="savedTotalKos">RM 0.00</span></span>
           </div>
         </div>
-
-        <div id="savedUnitListContainer" class="space-y-2.5">
-          <p class="text-xs text-slate-500 text-center py-6 bg-white/50 rounded-2xl border border-dashed border-slate-300">Memuatkan senarai program unit anda...</p>
-        </div>
+        <div id="savedUnitListContainer" class="space-y-2.5"></div>
       </div>
     </section>
 
-    <!-- ================================================================= -->
-    <!-- PAPARAN 2: PEMANTAUAN POL YANG TELAH DILULUSKAN                   -->
-    <!-- ================================================================= -->
-    <section id="viewPemantauan" class="hidden glass-panel rounded-3xl p-6 sm:p-8">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-300/60">
+    <!-- MODUL 2: PEMANTAUAN POL DILULUSKAN -->
+    <section id="viewPemantauan" class="hidden glass-panel rounded-3xl p-5 sm:p-7 mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <h2 class="text-xl font-extrabold text-slate-900">Pemantauan POL Yang Telah Diluluskan</h2>
-          <p class="text-xs text-slate-600 mt-0.5">Kemaskini status pelaksanaan, kos sebenar (RM), bulan sebenar &amp; catatan bagi program unit anda yang telah <strong>Disahkan</strong>.</p>
+          <h2 class="text-lg font-extrabold text-slate-900">Pemantauan POL Diluluskan</h2>
+          <p class="text-xs text-slate-600 mt-0.5">Kemaskini status pelaksanaan, kos sebenar dan catatan bagi program yang telah disahkan.</p>
         </div>
-        <div class="flex items-center gap-2">
-          <span id="monitorUnitBadge" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Unit: -</span>
-          <button type="button" onclick="loadOverviewData(() => renderMonitoringList())" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            Muat Semula
-          </button>
-        </div>
+        <span id="monitorUnitBadge" class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-extrabold">Unit: -</span>
       </div>
-      <div id="monitoringContainer" class="space-y-3">
-        <p class="text-sm text-slate-500 text-center py-8">Memuatkan senarai program yang telah diluluskan...</p>
-      </div>
+      <div id="monitoringContainer" class="space-y-3"></div>
     </section>
 
-    <!-- ================================================================= -->
-    <!-- PAPARAN 3: TAKWIM POL BKPP BERSEPADU                              -->
-    <!-- ================================================================= -->
-    <section id="viewTakwim" class="hidden glass-panel rounded-3xl p-6 sm:p-8">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-300/60">
+    <!-- MODUL 3: TAKWIM POL BKPP -->
+    <section id="viewTakwim" class="hidden glass-panel rounded-3xl p-5 sm:p-7 mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <h2 class="text-xl font-extrabold text-slate-900">Takwim POL Bersepadu BKPP</h2>
-          <p class="text-xs text-slate-600 mt-0.5">Menghimpunkan semua program yang telah <strong>Disahkan</strong> merentas 7 unit mengikut Bulan &amp; Minggu.</p>
+          <h2 class="text-lg font-extrabold text-slate-900">Takwim POL BKPP Bersepadu</h2>
+          <p class="text-xs text-slate-600 mt-0.5">Memaparkan semua program yang telah disahkan merentas 7 unit mengikut bulan pelaksanaan.</p>
         </div>
         <div class="flex items-center gap-2">
-          <select id="takwimYearFilter" onchange="renderTakwim()" class="glass-input rounded-xl px-3 py-2 text-xs font-semibold text-slate-900">
-            <option value="2027">Tahun 2027</option>
-            <option value="2028">Tahun 2028</option>
-            <option value="2029">Tahun 2029</option>
-            <option value="2030">Tahun 2030</option>
+          <label class="text-[11px] font-bold text-slate-600">Tahun:</label>
+          <select id="takwimYearFilter" onchange="renderTakwim()" class="glass-input rounded-xl px-3 py-1.5 text-xs font-bold text-slate-900">
+            <option value="2027" selected>2027</option>
+            <option value="2028">2028</option>
+            <option value="2029">2029</option>
+            <option value="2030">2030</option>
             <option value="ALL">Semua Tahun</option>
           </select>
-          <button type="button" onclick="loadOverviewData(() => renderTakwim())" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            Muat Semula
-          </button>
         </div>
       </div>
-      <div id="takwimContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <p class="col-span-full text-sm text-slate-500 text-center py-8">Memuatkan takwim bersepadu...</p>
-      </div>
+      <div id="takwimContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
-
-    <!-- Footer -->
-    <footer class="mt-6 text-center px-2">
-      <p class="text-xs text-white/90 font-medium drop-shadow">
-        &copy; 2027 Portal Perancangan Pelan Operasi Latihan (POL) &bull; Unit Sumber Manusia
-      </p>
-    </footer>
   </div>
 
   <!-- =================================================================== -->
-  <!-- MODAL KATA LALUAN SUPER ADMIN                                       -->
+  <!-- MODAL LOG MASUK SUPER ADMIN                                         -->
   <!-- =================================================================== -->
-  <div id="adminLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 sm:p-7 shadow-2xl border border-white/80">
+  <div id="adminLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm no-print">
+    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-white/80">
       <div class="flex items-start justify-between gap-3 mb-4">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-2xl bg-slate-900 text-white flex items-center justify-center shrink-0">
             <i data-lucide="lock" class="w-5 h-5"></i>
           </div>
           <div>
-            <h3 class="text-lg font-extrabold text-slate-900">Akses Super Admin</h3>
+            <h3 class="text-base font-extrabold text-slate-900">Akses Super Admin</h3>
             <p class="text-xs text-slate-600">Masukkan kata laluan untuk meneruskan.</p>
           </div>
         </div>
-        <button type="button" onclick="closeAdminLoginModal()" class="p-1.5 rounded-xl hover:bg-slate-200/70 text-slate-500 transition">
+        <button type="button" onclick="closeAdminLoginModal()" class="p-1.5 rounded-xl hover:bg-slate-200/70 text-slate-500">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
       <form onsubmit="verifyAdminPassword(event)" class="space-y-3">
         <div>
-          <label for="adminPasswordInput" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Kata Laluan</label>
-          <input type="password" id="adminPasswordInput" required placeholder="Masukkan kata laluan..." class="glass-input w-full rounded-2xl px-4 py-3 text-sm font-medium text-slate-900">
-          <p id="adminLoginError" class="hidden text-xs font-semibold text-rose-600 mt-1.5">Kata laluan tidak tepat. Sila cuba lagi.</p>
+          <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Kata Laluan</label>
+          <input type="password" id="adminPasswordInput" required placeholder="Masukkan kata laluan..." class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-slate-900">
         </div>
-        <div class="flex items-center justify-end gap-2 pt-2">
-          <button type="button" onclick="closeAdminLoginModal()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold">Batal</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold shadow">Log Masuk</button>
+        <p id="adminLoginError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">Kata laluan Super Admin tidak tepat.</p>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeAdminLoginModal()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow">Log Masuk</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- =================================================================== -->
-  <!-- MODAL PANEL SUPER ADMIN                                             -->
+  <!-- HALAMAN PENUH PANEL SUPER ADMIN & DASHBOARD                         -->
   <!-- =================================================================== -->
-  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-    <div class="glass-panel rounded-3xl max-w-6xl w-full p-5 sm:p-7 max-h-[92vh] flex flex-col shadow-2xl border border-white/80">
-      <div class="flex items-start justify-between gap-4 mb-4">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-slate-900 text-white flex items-center justify-center shrink-0">
-            <i data-lucide="shield-check" class="w-6 h-6"></i>
-          </div>
-          <div>
-            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Panel Super Admin &bull; Pengesahan &amp; Kelulusan POL</h3>
-            <p class="text-xs text-slate-600">Semak cadangan semua unit, masukkan Kos Diluluskan (RM) dan sahkan supaya masuk ke Takwim POL BKPP.</p>
-          </div>
+  <div id="adminSection" class="hidden w-full max-w-6xl no-print">
+    <!-- Header Gradien Super Admin -->
+    <div class="rounded-3xl p-6 sm:p-8 mb-6 text-white shadow-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 border border-white/20 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+          <i data-lucide="shield-check" class="w-6 h-6 text-emerald-400"></i>
         </div>
-        <button type="button" onclick="closeAdminModal()" class="p-2 rounded-xl hover:bg-slate-200/70 text-slate-500 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Dashboard Super Admin</h1>
+          <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Pengesahan, kelulusan kos, kawalan modul &amp; pemantauan pencapaian perbelanjaan POL BKPP.</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button type="button" onclick="fetchAdminOverview()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold transition">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          Muat Semula
+        </button>
+        <button type="button" onclick="closeAdminModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-rose-500/85 hover:bg-rose-600 text-white text-xs font-bold shadow transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          Log Keluar Admin
         </button>
       </div>
+    </div>
 
+    <!-- 4 Kad KPI Dashboard Keseluruhan -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="glass-panel rounded-3xl p-5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Jumlah Program</p>
+        <p id="admKpiTotalProg" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0</p>
+        <p id="admKpiStatusSplit" class="text-[11px] font-semibold text-emerald-700 mt-1">0 Disahkan &bull; 0 Belum</p>
+      </div>
+      <div class="glass-panel rounded-3xl p-5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-blue-700">Jumlah Anggaran</p>
+        <p id="admKpiAnggaran" class="text-xl sm:text-2xl font-extrabold text-blue-900 mt-1">RM 0.00</p>
+        <p class="text-[11px] font-semibold text-slate-500 mt-1">Semua cadangan unit</p>
+      </div>
+      <div class="glass-panel rounded-3xl p-5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Kos Diluluskan</p>
+        <p id="admKpiDiluluskan" class="text-xl sm:text-2xl font-extrabold text-emerald-900 mt-1">RM 0.00</p>
+        <p class="text-[11px] font-semibold text-slate-500 mt-1">Peruntukan disahkan</p>
+      </div>
+      <div class="glass-panel rounded-3xl p-5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Perbelanjaan Sebenar</p>
+        <p id="admKpiSebenar" class="text-xl sm:text-2xl font-extrabold text-indigo-900 mt-1">RM 0.00</p>
+        <p id="admKpiPeratus" class="text-[11px] font-bold text-indigo-700 mt-1">0.0% daripada diluluskan</p>
+      </div>
+    </div>
+
+    <!-- Graf Analitik Pencapaian Perbelanjaan & Status -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+      <div class="lg:col-span-2 glass-panel rounded-3xl p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+            <i data-lucide="bar-chart-3" class="w-4 h-4 text-blue-600"></i>
+            Pencapaian Perbelanjaan Mengikut Unit (RM)
+          </h3>
+          <span class="text-[10px] font-bold text-slate-500 uppercase">Diluluskan vs Sebenar</span>
+        </div>
+        <div class="h-64 relative">
+          <canvas id="adminSpendingChart"></canvas>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-3xl p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+            <i data-lucide="pie-chart" class="w-4 h-4 text-emerald-600"></i>
+            Status Pelaksanaan Program
+          </h3>
+        </div>
+        <div class="h-64 relative flex items-center justify-center">
+          <canvas id="adminStatusChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel Pengesahan, Kawalan Modul & Jadual Rekod -->
+    <div class="glass-panel rounded-3xl p-5 sm:p-7">
       <!-- Kawalan Status Modul (Suis ON/OFF oleh Super Admin) -->
-      <div class="mb-4 p-3 rounded-2xl bg-slate-900/5 border border-slate-300/60 flex flex-wrap items-center justify-between gap-3">
+      <div class="mb-5 p-3.5 rounded-2xl bg-slate-900/5 border border-slate-300/60 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2 text-xs font-extrabold text-slate-800">
           <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-600"></i>
           Kawalan Akses Modul (PIC):
@@ -491,10 +470,6 @@
           <span class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold" id="adminTotalDiluluskan">Diluluskan: RM 0.00</span>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="fetchAdminOverview()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            Muat Semula
-          </button>
           <button type="button" onclick="downloadAdminPDF()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow">
             <i data-lucide="printer" class="w-4 h-4"></i>
             Muat Turun PDF
@@ -503,9 +478,9 @@
       </div>
 
       <!-- Jadual Rekod Admin -->
-      <div class="overflow-auto flex-1 rounded-2xl border border-slate-200/80 bg-white/90">
+      <div class="overflow-x-auto rounded-2xl border border-slate-200/80 bg-white/95">
         <table class="w-full text-left text-xs">
-          <thead class="bg-slate-900 text-white font-semibold sticky top-0 z-10">
+          <thead class="bg-slate-900 text-white font-semibold">
             <tr>
               <th class="p-3 text-center">#</th>
               <th class="p-3">Unit / Tahun</th>
@@ -622,6 +597,8 @@
     let adminOverviewData = null;
     let currentAdminUnitFilter = 'ALL';
     let moduleSettings = { cadangan: true, pemantauan: true, takwim: true };
+    let adminSpendingChartInstance = null;
+    let adminStatusChartInstance = null;
 
     document.addEventListener('DOMContentLoaded', () => {
       if (window.lucide) lucide.createIcons();
@@ -1461,8 +1438,10 @@
       e.preventDefault();
       if (document.getElementById('adminPasswordInput').value === ADMIN_PASSWORD) {
         closeAdminLoginModal();
-        const m = document.getElementById('adminModal');
-        m.classList.remove('hidden'); m.classList.add('flex');
+        document.getElementById('authSection').classList.add('hidden');
+        document.getElementById('portalSection').classList.add('hidden');
+        document.getElementById('adminSection').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
         lucide.createIcons();
         fetchModuleSettings();
         fetchAdminOverview();
@@ -1472,17 +1451,104 @@
     }
 
     function closeAdminModal() {
-      const m = document.getElementById('adminModal');
-      m.classList.add('hidden'); m.classList.remove('flex');
+      document.getElementById('adminSection').classList.add('hidden');
+      if (currentUser && currentUser.emel) {
+        document.getElementById('portalSection').classList.remove('hidden');
+      } else {
+        document.getElementById('authSection').classList.remove('hidden');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function fetchAdminOverview() {
       const tbody = document.getElementById('adminTableBody');
       tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-500">Sedang memuat turun data semua unit...</td></tr>';
       loadOverviewData(() => {
+        renderAdminDashboardCharts();
         renderAdminSummary();
         renderAdminTable();
       });
+    }
+
+    function renderAdminDashboardCharts() {
+      if (!adminOverviewData || !adminOverviewData.allItems) return;
+      const items = adminOverviewData.allItems;
+
+      // 1. Kemaskini 4 Kad KPI Keseluruhan
+      const totalProg = items.length;
+      const disahkanCount = items.filter(it => it.statusPengesahan === 'Disahkan').length;
+      const belumCount = totalProg - disahkanCount;
+      const sumAnggaran = items.reduce((s, it) => s + (parseFloat(it.kos) || 0), 0);
+      const sumDiluluskan = items.reduce((s, it) => s + (parseFloat(it.kosDiluluskan) || 0), 0);
+      const sumSebenar = items.reduce((s, it) => s + (parseFloat(it.kosSebenar) || 0), 0);
+      const pct = sumDiluluskan > 0 ? ((sumSebenar / sumDiluluskan) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('admKpiTotalProg').textContent = totalProg;
+      document.getElementById('admKpiStatusSplit').textContent = `${disahkanCount} Disahkan \u2022 ${belumCount} Belum`;
+      document.getElementById('admKpiAnggaran').textContent = 'RM ' + sumAnggaran.toLocaleString('ms-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('admKpiDiluluskan').textContent = 'RM ' + sumDiluluskan.toLocaleString('ms-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('admKpiSebenar').textContent = 'RM ' + sumSebenar.toLocaleString('ms-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('admKpiPeratus').textContent = `${pct}% daripada diluluskan`;
+
+      if (typeof Chart === 'undefined') return;
+
+      // 2. Graf Bar: Kos Diluluskan vs Kos Sebenar mengikut Unit
+      const approvedByUnit = ALL_UNITS.map(u =>
+        items.filter(it => it.unit === u).reduce((s, it) => s + (parseFloat(it.kosDiluluskan) || 0), 0)
+      );
+      const spentByUnit = ALL_UNITS.map(u =>
+        items.filter(it => it.unit === u).reduce((s, it) => s + (parseFloat(it.kosSebenar) || 0), 0)
+      );
+
+      const barCtx = document.getElementById('adminSpendingChart');
+      if (barCtx) {
+        if (adminSpendingChartInstance) adminSpendingChartInstance.destroy();
+        adminSpendingChartInstance = new Chart(barCtx, {
+          type: 'bar',
+          data: {
+            labels: ALL_UNITS,
+            datasets: [
+              { label: 'Kos Diluluskan (RM)', data: approvedByUnit, backgroundColor: 'rgba(16, 185, 129, 0.8)', borderRadius: 6 },
+              { label: 'Kos Sebenar (RM)', data: spentByUnit, backgroundColor: 'rgba(79, 70, 229, 0.85)', borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'top', labels: { font: { size: 11, weight: 'bold' } } } },
+            scales: {
+              y: { beginAtZero: true, ticks: { font: { size: 10 }, callback: v => 'RM ' + Number(v).toLocaleString('ms-MY') } },
+              x: { ticks: { font: { size: 11, weight: 'bold' } } }
+            }
+          }
+        });
+      }
+
+      // 3. Graf Donut: Taburan Status Pelaksanaan Program
+      const statusCounts = STATUS_LIST.map(st =>
+        items.filter(it => it.statusPengesahan === 'Disahkan' && (it.status || 'Dalam Perancangan') === st).length
+      );
+      const pieCtx = document.getElementById('adminStatusChart');
+      if (pieCtx) {
+        if (adminStatusChartInstance) adminStatusChartInstance.destroy();
+        adminStatusChartInstance = new Chart(pieCtx, {
+          type: 'doughnut',
+          data: {
+            labels: STATUS_LIST,
+            datasets: [{
+              data: statusCounts,
+              backgroundColor: ['#3b82f6', '#f59e0b', '#10b981', '#8b5cf6', '#ef4444'],
+              borderWidth: 2,
+              borderColor: '#ffffff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10, weight: 'bold' } } } }
+          }
+        });
+      }
     }
 
     function renderAdminSummary() {
