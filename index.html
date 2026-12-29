@@ -1276,19 +1276,14 @@
 
       const cardsHtml = approved.map(it => {
         const isDone = it.status === 'Selesai';
-        const hasReport = !!(it.reportUrl && String(it.reportUrl).trim() !== '');
         const statusValue = (it.status && STATUS_LIST.includes(it.status)) ? it.status : '';
         return `
-        <div class="glass-card rounded-2xl p-4 border ${isDone ? (hasReport ? 'bg-emerald-50/95 border-emerald-400' : 'bg-amber-50/95 border-amber-400') : 'border-emerald-200/80'} space-y-3">
+        <div class="glass-card rounded-2xl p-4 border ${isDone ? 'bg-emerald-50/95 border-emerald-400' : 'border-emerald-200/80'} space-y-3">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
               <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold">${escapeHtml(it.unit)}</span>
               <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold ml-1">Diluluskan: RM ${Number(it.kosDiluluskan || 0).toLocaleString('ms-MY', { minimumFractionDigits: 2 })}</span>
-              ${isDone
-                ? (hasReport
-                    ? '<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold ml-1">Selesai - Laporan telah dihantar</span>'
-                    : '<span class="px-2 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-bold ml-1">Selesai - Laporan belum dihantar</span>')
-                : ''}
+              ${isDone ? '<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold ml-1">Selesai</span>' : ''}
               <h3 class="text-sm font-extrabold text-slate-900 mt-1.5">${escapeHtml(it.namaAktiviti)}</h3>
               <p class="text-xs text-slate-600">${escapeHtml(it.bulan)} (${escapeHtml(it.minggu)}) &bull; ${escapeHtml(it.kategori)}</p>
             </div>
@@ -1323,20 +1318,6 @@
           <div>
             <textarea id="mon_catatan_${it.id}" rows="3" placeholder="Catatan kemajuan terkini... (Tekan Enter untuk baris baharu)" class="glass-input w-full rounded-xl px-3 py-2 text-xs leading-relaxed resize-y whitespace-pre-wrap">${escapeHtml(it.catatan || '')}</textarea>
           </div>
-          ${isDone ? `
-          <div class="pt-2 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
-            <div class="text-xs font-bold ${hasReport ? 'text-emerald-800' : 'text-orange-700'}">
-              ${hasReport ? 'Laporan rasmi telah dimuat naik ke Google Drive.' : 'Wajib: Sila muat naik laporan rasmi program (PDF/DOCX, maks. 8MB).'}
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <input type="file" id="report_file_${it.id}" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="handleReportUpload(this, '${escapeHtml(it.unit)}', '${escapeHtml(it.id)}')" class="hidden">
-              ${hasReport ? `<a href="${escapeHtml(it.reportUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold shadow transition">Lihat Laporan</a>` : ''}
-              <button type="button" onclick="document.getElementById('report_file_${it.id}').click()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl ${hasReport ? 'bg-blue-600 hover:bg-blue-700' : 'bg-orange-500 hover:bg-orange-600'} text-white text-[11px] font-bold shadow transition">
-                ${hasReport ? 'Ganti Laporan' : 'Hantar Laporan'}
-              </button>
-            </div>
-          </div>
-          ` : ''}
         </div>
       `;
       }).join('');
