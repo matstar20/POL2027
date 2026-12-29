@@ -511,6 +511,13 @@
     </div>
   </div>
 
+  <!-- Footer Hak Cipta -->
+  <footer class="w-full max-w-6xl text-center mt-8 mb-2 no-print">
+    <p class="text-[11px] sm:text-xs font-medium text-white/80 drop-shadow">
+      &copy; 2026 Hak Cipta Terpelihara - Unit Sumber Manusia BKPP JPM
+    </p>
+  </footer>
+
   <!-- =================================================================== -->
   <!-- MODAL KEJAYAAN & MUAT TURUN                                         -->
   <!-- =================================================================== -->
@@ -1314,7 +1321,7 @@
             </div>
           </div>
           <div>
-            <input type="text" id="mon_catatan_${it.id}" value="${escapeHtml(it.catatan || '')}" placeholder="Catatan kemajuan terkini..." class="glass-input w-full rounded-xl px-3 py-2 text-xs">
+            <textarea id="mon_catatan_${it.id}" rows="3" placeholder="Catatan kemajuan terkini... (Tekan Enter untuk baris baharu)" class="glass-input w-full rounded-xl px-3 py-2 text-xs leading-relaxed resize-y whitespace-pre-wrap">${escapeHtml(it.catatan || '')}</textarea>
           </div>
           ${isDone ? `
           <div class="pt-2 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
@@ -1456,12 +1463,12 @@
         list.forEach(it => { weekCounts[it.minggu] = (weekCounts[it.minggu] || 0) + 1; });
 
         return `
-          <div class="glass-card rounded-2xl p-4 border border-indigo-200/80 flex flex-col">
-            <h3 class="text-sm font-extrabold text-indigo-900 border-b border-indigo-200 pb-2 mb-3 flex items-center justify-between">
+          <div class="glass-card rounded-2xl overflow-hidden border border-indigo-200/90 flex flex-col">
+            <h3 class="text-sm font-extrabold text-white bg-gradient-to-r from-indigo-700 to-blue-700 px-4 py-2.5 flex items-center justify-between shadow-sm">
               <span>${escapeHtml(monthName)}${yearFilter !== 'ALL' ? ' ' + escapeHtml(yearFilter) : ''}</span>
-              <span class="px-2 py-0.5 rounded-full ${list.length > 0 ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-100 text-slate-500'} text-[10px]">${list.length} program</span>
+              <span class="px-2 py-0.5 rounded-full ${list.length > 0 ? 'bg-white/25 text-white' : 'bg-white/15 text-indigo-100'} text-[10px] font-bold">${list.length} program</span>
             </h3>
-            <div class="space-y-2 flex-1">
+            <div class="p-3.5 space-y-2 flex-1">
               ${list.length === 0
                 ? '<p class="text-[11px] text-slate-400 italic py-4 text-center">Tiada program dijadualkan</p>'
                 : list.map(it => {
