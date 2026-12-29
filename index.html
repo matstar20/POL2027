@@ -204,7 +204,8 @@
       <div>
         <p class="text-xs font-semibold uppercase tracking-widest text-blue-300">Selamat Datang ke Portal POL BKPP</p>
         <h2 id="welcomeUserName" class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">Pengguna</h2>
-        <div class="mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-bold">
+        <p class="text-xs sm:text-sm text-slate-300 mt-1.5 max-w-2xl">Sila pilih salah satu modul di bawah untuk mengurus cadangan POL, mengemaskini kemajuan pelaksanaan atau menyemak takwim bersepadu BKPP.</p>
+        <div class="mt-3 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-bold">
           <i data-lucide="building-2" class="w-3.5 h-3.5 text-emerald-300"></i>
           <span id="welcomeUserUnitBadge">Unit: -</span>
         </div>
@@ -218,26 +219,35 @@
     <!-- 3 Kad KPI Modul Utama -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
       <button type="button" id="kpiCardCadangan" onclick="openPortalView('cadangan')" class="text-left rounded-3xl p-5 bg-gradient-to-br from-blue-50/95 via-white/90 to-sky-100/90 border border-blue-200/80 shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition">
-        <div class="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center mb-3 shadow">
-          <i data-lucide="file-plus-2" class="w-5 h-5"></i>
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div class="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow">
+            <i data-lucide="file-plus-2" class="w-5 h-5"></i>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-blue-600/15 text-blue-800 text-[10px] font-extrabold uppercase tracking-wider">Modul 1</span>
         </div>
-        <h3 class="text-base font-extrabold text-blue-950">Modul 1: Cadangan POL</h3>
+        <h3 class="text-base font-extrabold text-blue-950">Cadangan POL</h3>
         <p class="text-xs text-slate-600 mt-1">Isi dan simpan senarai cadangan program unit anda.</p>
       </button>
 
       <button type="button" id="kpiCardPemantauan" onclick="openPortalView('pemantauan')" class="text-left rounded-3xl p-5 bg-gradient-to-br from-emerald-50/95 via-white/90 to-teal-100/90 border border-emerald-200/80 shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition">
-        <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center mb-3 shadow">
-          <i data-lucide="activity" class="w-5 h-5"></i>
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow">
+            <i data-lucide="activity" class="w-5 h-5"></i>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-600/15 text-emerald-800 text-[10px] font-extrabold uppercase tracking-wider">Modul 2</span>
         </div>
-        <h3 class="text-base font-extrabold text-emerald-950">Modul 2: Pemantauan</h3>
+        <h3 class="text-base font-extrabold text-emerald-950">Pemantauan</h3>
         <p class="text-xs text-slate-600 mt-1">Kemaskini status &amp; kos sebenar program yang disahkan.</p>
       </button>
 
       <button type="button" id="kpiCardTakwim" onclick="openPortalView('takwim')" class="text-left rounded-3xl p-5 bg-gradient-to-br from-indigo-50/95 via-white/90 to-violet-100/90 border border-indigo-200/80 shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition">
-        <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mb-3 shadow">
-          <i data-lucide="calendar-days" class="w-5 h-5"></i>
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow">
+            <i data-lucide="calendar-days" class="w-5 h-5"></i>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-indigo-600/15 text-indigo-800 text-[10px] font-extrabold uppercase tracking-wider">Modul 3</span>
         </div>
-        <h3 class="text-base font-extrabold text-indigo-950">Modul 3: Takwim POL</h3>
+        <h3 class="text-base font-extrabold text-indigo-950">Takwim POL</h3>
         <p class="text-xs text-slate-600 mt-1">Paparan takwim bersepadu 12 bulan semua unit BKPP.</p>
       </button>
     </div>
@@ -1259,14 +1269,19 @@
 
       const cardsHtml = approved.map(it => {
         const isDone = it.status === 'Selesai';
+        const hasReport = !!(it.reportUrl && String(it.reportUrl).trim() !== '');
         const statusValue = (it.status && STATUS_LIST.includes(it.status)) ? it.status : '';
         return `
-        <div class="glass-card rounded-2xl p-4 border ${isDone ? 'bg-emerald-50/90 border-emerald-400' : 'border-emerald-200/80'} space-y-3">
+        <div class="glass-card rounded-2xl p-4 border ${isDone ? (hasReport ? 'bg-emerald-50/95 border-emerald-400' : 'bg-amber-50/95 border-amber-400') : 'border-emerald-200/80'} space-y-3">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
               <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold">${escapeHtml(it.unit)}</span>
               <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold ml-1">Diluluskan: RM ${Number(it.kosDiluluskan || 0).toLocaleString('ms-MY', { minimumFractionDigits: 2 })}</span>
-              ${isDone ? '<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold ml-1">Selesai</span>' : ''}
+              ${isDone
+                ? (hasReport
+                    ? '<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold ml-1">Selesai - Laporan telah dihantar</span>'
+                    : '<span class="px-2 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-bold ml-1">Selesai - Laporan belum dihantar</span>')
+                : ''}
               <h3 class="text-sm font-extrabold text-slate-900 mt-1.5">${escapeHtml(it.namaAktiviti)}</h3>
               <p class="text-xs text-slate-600">${escapeHtml(it.bulan)} (${escapeHtml(it.minggu)}) &bull; ${escapeHtml(it.kategori)}</p>
             </div>
@@ -1301,6 +1316,20 @@
           <div>
             <input type="text" id="mon_catatan_${it.id}" value="${escapeHtml(it.catatan || '')}" placeholder="Catatan kemajuan terkini..." class="glass-input w-full rounded-xl px-3 py-2 text-xs">
           </div>
+          ${isDone ? `
+          <div class="pt-2 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold ${hasReport ? 'text-emerald-800' : 'text-orange-700'}">
+              ${hasReport ? 'Laporan rasmi telah dimuat naik ke Google Drive.' : 'Wajib: Sila muat naik laporan rasmi program (PDF/DOCX, maks. 8MB).'}
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="file" id="report_file_${it.id}" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="handleReportUpload(this, '${escapeHtml(it.unit)}', '${escapeHtml(it.id)}')" class="hidden">
+              ${hasReport ? `<a href="${escapeHtml(it.reportUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold shadow transition">Lihat Laporan</a>` : ''}
+              <button type="button" onclick="document.getElementById('report_file_${it.id}').click()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl ${hasReport ? 'bg-blue-600 hover:bg-blue-700' : 'bg-orange-500 hover:bg-orange-600'} text-white text-[11px] font-bold shadow transition">
+                ${hasReport ? 'Ganti Laporan' : 'Hantar Laporan'}
+              </button>
+            </div>
+          </div>
+          ` : ''}
         </div>
       `;
       }).join('');
@@ -1349,6 +1378,49 @@
         hideLoading();
         showToast('Ralat: ' + err.message, 'error');
       });
+    }
+
+    function handleReportUpload(input, unit, id) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      if (file.size > 8 * 1024 * 1024) {
+        showToast('Saiz fail melebihi had 8MB. Sila mampatkan PDF terlebih dahulu.', 'error');
+        input.value = '';
+        return;
+      }
+      showLoading('Memuat naik laporan ke Google Drive...');
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const resultStr = String(evt.target.result || '');
+        const base64Data = resultStr.includes(',') ? resultStr.split(',')[1] : resultStr;
+        callApiPost({
+          action: 'uploadProgramReport',
+          unit,
+          id,
+          fileName: file.name,
+          mimeType: file.type || 'application/pdf',
+          base64Data
+        }, res => {
+          hideLoading();
+          input.value = '';
+          if (!res || !res.success) {
+            showToast('Gagal memuat naik laporan: ' + (res ? res.error : ''), 'error');
+            return;
+          }
+          showToast('Laporan berjaya dihantar ke Google Drive!', 'success');
+          loadOverviewData(() => renderMonitoringList());
+        }, err => {
+          hideLoading();
+          input.value = '';
+          showToast('Ralat memuat naik: ' + err.message, 'error');
+        });
+      };
+      reader.onerror = function() {
+        hideLoading();
+        input.value = '';
+        showToast('Gagal membaca fail laporan.', 'error');
+      };
+      reader.readAsDataURL(file);
     }
 
     // =========================================================================
@@ -1615,11 +1687,18 @@
 
       tbody.innerHTML = filtered.map((it, idx) => {
         const isOk = it.statusPengesahan === 'Disahkan';
+        const hasReport = !!(it.reportUrl && String(it.reportUrl).trim() !== '');
+        const isDone = it.status === 'Selesai';
         return `
           <tr class="hover:bg-slate-50">
             <td class="p-3 text-center font-medium">${idx + 1}</td>
             <td class="p-3 font-semibold whitespace-nowrap">${escapeHtml(it.unit)}<br><span class="text-[10px] text-slate-500">${escapeHtml(it.tahun || '2027')}</span></td>
-            <td class="p-3 font-medium text-slate-900">${escapeHtml(it.namaAktiviti)}</td>
+            <td class="p-3 font-medium text-slate-900">
+              ${escapeHtml(it.namaAktiviti)}
+              ${isDone ? (hasReport
+                ? `<div class="mt-1 flex flex-wrap items-center gap-1.5"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-bold">Selesai - Laporan telah dihantar</span><a href="${escapeHtml(it.reportUrl)}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-blue-600 underline hover:text-blue-800">Lihat Laporan</a></div>`
+                : `<div class="mt-1"><span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 text-[9px] font-bold">Selesai - Laporan belum dihantar</span></div>`) : ''}
+            </td>
             <td class="p-3 text-right font-semibold whitespace-nowrap">${Number(it.kos || 0).toLocaleString('ms-MY', { minimumFractionDigits: 2 })}</td>
             <td class="p-3 text-center whitespace-nowrap">${escapeHtml(it.bulan)}<br><span class="text-[10px] text-slate-500">${escapeHtml(it.minggu)}</span></td>
             <td class="p-3 text-center whitespace-nowrap">
