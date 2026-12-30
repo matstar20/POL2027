@@ -591,6 +591,7 @@
       'Seksyen Korporat dan Inovasi': ['Unit J', 'Unit IO']
     };
     const CATEGORIES = ['Mesyuarat', 'Bengkel', 'Kursus', 'Latihan', 'Program', 'Lain-lain'];
+    const LOCATIONS = ['Dalaman', 'Luar Pejabat - Sekitar Lembah Klang', 'Luar Pejabat - Luar Lembah Klang'];
     const MONTH_NAMES = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
     const WEEKS = ['Minggu 1', 'Minggu 2', 'Minggu 3', 'Minggu 4'];
     const STATUS_LIST = ['Dalam Perancangan', 'Sedang Berjalan', 'Selesai', 'Ditunda', 'Batal'];
@@ -991,7 +992,7 @@
                     <span class="text-[11px] font-semibold opacity-80">${escapeHtml(it.kategori)} &bull; Tahun ${escapeHtml(it.tahun || '2027')}</span>
                   </div>
                   <p class="text-sm font-extrabold">${idx + 1}. ${escapeHtml(it.namaAktiviti)}</p>
-                  <p class="text-xs opacity-80 mt-0.5">${escapeHtml(it.bulan)} (${escapeHtml(it.minggu || 'Minggu 1')})</p>
+                  <p class="text-xs opacity-80 mt-0.5">${escapeHtml(it.bulan)} (${escapeHtml(it.minggu || 'Minggu 1')}) &bull; <span class="font-semibold">${escapeHtml(it.lokasi || 'Dalaman')}</span></p>
                 </div>
                 <div class="text-left sm:text-right shrink-0">
                   <p class="text-[10px] uppercase font-bold opacity-70">Anggaran Kos</p>
@@ -1077,37 +1078,45 @@
       div.dataset.recordId = (data && data.id) ? data.id : '';
 
       const catOptions = CATEGORIES.map(c => `<option value="${c}" ${data && data.kategori === c ? 'selected' : ''}>${c}</option>`).join('');
+      const locOptions = LOCATIONS.map(l => `<option value="${l}" ${data && data.lokasi === l ? 'selected' : ''}>${l}</option>`).join('');
       const monthOptions = months.map(m => `<option value="${m}" ${data && data.bulan === m ? 'selected' : ''}>${m}</option>`).join('');
       const weekOptions = WEEKS.map(w => `<option value="${w}" ${data && data.minggu === w ? 'selected' : ''}>${w}</option>`).join('');
       const formattedKos = data && data.kos !== undefined && data.kos !== '' ? formatCurrencyDisplay(data.kos) : '';
 
       div.innerHTML = `
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-          <div class="md:col-span-2">
+          <div class="md:col-span-3">
             <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Kategori</label>
             <select class="field-kategori glass-input w-full rounded-xl px-3 py-2.5 text-xs font-medium text-slate-900">
               ${catOptions}
             </select>
           </div>
 
-          <div class="md:col-span-4">
+          <div class="md:col-span-5">
             <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Nama Aktiviti / Program *</label>
             <input type="text" required value="${data ? escapeHtml(data.namaAktiviti) : ''}" placeholder="Contoh: Bengkel Pengurusan Dasar" class="field-nama glass-input w-full rounded-xl px-3 py-2.5 text-xs font-medium text-slate-900 placeholder:text-slate-400">
           </div>
 
-          <div class="md:col-span-2">
+          <div class="md:col-span-4">
+            <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Lokasi *</label>
+            <select class="field-lokasi glass-input w-full rounded-xl px-3 py-2.5 text-xs font-medium text-slate-900">
+              ${locOptions}
+            </select>
+          </div>
+
+          <div class="md:col-span-4">
             <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Anggaran Kos (RM) *</label>
             <input type="text" inputmode="decimal" required oninput="handleCurrencyInput(this)" onblur="finalizeCurrencyInput(this)" value="${formattedKos}" placeholder="Contoh: 10,000" class="field-kos glass-input w-full rounded-xl px-3 py-2.5 text-xs font-semibold text-blue-900 placeholder:text-slate-400">
           </div>
 
-          <div class="md:col-span-2">
+          <div class="md:col-span-4">
             <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Bulan</label>
             <select class="field-bulan glass-input w-full rounded-xl px-3 py-2.5 text-xs font-medium text-slate-900">
               ${monthOptions}
             </select>
           </div>
 
-          <div class="md:col-span-2">
+          <div class="md:col-span-4">
             <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Minggu</label>
             <select class="field-minggu glass-input w-full rounded-xl px-3 py-2.5 text-xs font-medium text-slate-900">
               ${weekOptions}
@@ -1193,6 +1202,7 @@
           id: row.dataset.recordId || '',
           kategori: row.querySelector('.field-kategori').value,
           namaAktiviti: row.querySelector('.field-nama').value.trim(),
+          lokasi: row.querySelector('.field-lokasi').value,
           kos: parseCurrencyValue(row.querySelector('.field-kos').value),
           bulan: row.querySelector('.field-bulan').value,
           minggu: row.querySelector('.field-minggu').value,
@@ -1216,6 +1226,7 @@
           id: editingRecordId,
           kategori: firstItem.kategori,
           namaAktiviti: firstItem.namaAktiviti,
+          lokasi: firstItem.lokasi,
           kos: firstItem.kos,
           bulan: firstItem.bulan,
           minggu: firstItem.minggu
