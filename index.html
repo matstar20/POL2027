@@ -390,62 +390,78 @@
       </div>
     </div>
 
-    <!-- 4 Kad KPI Dashboard Keseluruhan -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-      <div class="glass-panel rounded-3xl p-5">
-        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Jumlah Program</p>
-        <p id="admKpiTotalProg" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0</p>
-        <p id="admKpiStatusSplit" class="text-[11px] font-semibold text-emerald-700 mt-1">0 Disahkan &bull; 0 Belum</p>
-      </div>
-      <div class="glass-panel rounded-3xl p-5">
-        <p class="text-[11px] font-bold uppercase tracking-wider text-blue-700">Jumlah Anggaran</p>
-        <p id="admKpiAnggaran" class="text-xl sm:text-2xl font-extrabold text-blue-900 mt-1">RM 0.00</p>
-        <p class="text-[11px] font-semibold text-slate-500 mt-1">Semua cadangan unit</p>
-      </div>
-      <div class="glass-panel rounded-3xl p-5">
-        <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Kos Diluluskan</p>
-        <p id="admKpiDiluluskan" class="text-xl sm:text-2xl font-extrabold text-emerald-900 mt-1">RM 0.00</p>
-        <p class="text-[11px] font-semibold text-slate-500 mt-1">Peruntukan disahkan</p>
-      </div>
-      <div class="glass-panel rounded-3xl p-5">
-        <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Perbelanjaan Sebenar</p>
-        <p id="admKpiSebenar" class="text-xl sm:text-2xl font-extrabold text-indigo-900 mt-1">RM 0.00</p>
-        <p id="admKpiPeratus" class="text-[11px] font-bold text-indigo-700 mt-1">0.0% daripada diluluskan</p>
-      </div>
+    <!-- Navigasi 3 Tab Utama Admin -->
+    <div class="glass-panel rounded-2xl p-1.5 mb-6 inline-flex flex-wrap items-center gap-1.5 shadow-lg">
+      <button type="button" id="adminTabBtnDashboard" onclick="switchAdminTab('dashboard')" class="segmented-btn active inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-extrabold text-slate-700 transition">
+        <i data-lucide="layout-dashboard" class="w-4 h-4 text-blue-600"></i>
+        Dashboard
+      </button>
+      <button type="button" id="adminTabBtnSenarai" onclick="switchAdminTab('senarai')" class="segmented-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-extrabold text-slate-700 transition">
+        <i data-lucide="list-checks" class="w-4 h-4 text-emerald-600"></i>
+        Senarai POL
+      </button>
+      <button type="button" id="adminTabBtnTakwim" onclick="switchAdminTab('takwim')" class="segmented-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-extrabold text-slate-700 transition">
+        <i data-lucide="calendar-days" class="w-4 h-4 text-indigo-600"></i>
+        Takwim
+      </button>
     </div>
 
-    <!-- Graf Analitik Pencapaian Perbelanjaan & Status -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
-      <div class="lg:col-span-2 glass-panel rounded-3xl p-5 sm:p-6">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-            <i data-lucide="bar-chart-3" class="w-4 h-4 text-blue-600"></i>
-            Pencapaian Perbelanjaan Mengikut Unit (RM)
-          </h3>
-          <span class="text-[10px] font-bold text-slate-500 uppercase">Diluluskan vs Sebenar</span>
+    <!-- TAB 1: DASHBOARD (4 Kad KPI + 2 Graf Analitik + Kawalan Modul) -->
+    <div id="adminTabDashboard" class="space-y-6">
+      <!-- 4 Kad KPI Dashboard Keseluruhan -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass-panel rounded-3xl p-5">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Jumlah Program</p>
+          <p id="admKpiTotalProg" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0</p>
+          <p id="admKpiStatusSplit" class="text-[11px] font-semibold text-emerald-700 mt-1">0 Disahkan &bull; 0 Belum</p>
         </div>
-        <div class="h-64 relative">
-          <canvas id="adminSpendingChart"></canvas>
+        <div class="glass-panel rounded-3xl p-5">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-blue-700">Jumlah Anggaran</p>
+          <p id="admKpiAnggaran" class="text-xl sm:text-2xl font-extrabold text-blue-900 mt-1">RM 0.00</p>
+          <p class="text-[11px] font-semibold text-slate-500 mt-1">Semua cadangan unit</p>
+        </div>
+        <div class="glass-panel rounded-3xl p-5">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Kos Diluluskan</p>
+          <p id="admKpiDiluluskan" class="text-xl sm:text-2xl font-extrabold text-emerald-900 mt-1">RM 0.00</p>
+          <p class="text-[11px] font-semibold text-slate-500 mt-1">Peruntukan disahkan</p>
+        </div>
+        <div class="glass-panel rounded-3xl p-5">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Perbelanjaan Sebenar</p>
+          <p id="admKpiSebenar" class="text-xl sm:text-2xl font-extrabold text-indigo-900 mt-1">RM 0.00</p>
+          <p id="admKpiPeratus" class="text-[11px] font-bold text-indigo-700 mt-1">0.0% daripada diluluskan</p>
         </div>
       </div>
 
-      <div class="glass-panel rounded-3xl p-5 sm:p-6">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-            <i data-lucide="pie-chart" class="w-4 h-4 text-emerald-600"></i>
-            Status Pelaksanaan Program
-          </h3>
+      <!-- Graf Analitik Pencapaian Perbelanjaan & Status -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 glass-panel rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 text-blue-600"></i>
+              Pencapaian Perbelanjaan Mengikut Unit (RM)
+            </h3>
+            <span class="text-[10px] font-bold text-slate-500 uppercase">Diluluskan vs Sebenar</span>
+          </div>
+          <div class="h-64 relative">
+            <canvas id="adminSpendingChart"></canvas>
+          </div>
         </div>
-        <div class="h-64 relative flex items-center justify-center">
-          <canvas id="adminStatusChart"></canvas>
+
+        <div class="glass-panel rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+              <i data-lucide="pie-chart" class="w-4 h-4 text-emerald-600"></i>
+              Status Pelaksanaan Program
+            </h3>
+          </div>
+          <div class="h-64 relative flex items-center justify-center">
+            <canvas id="adminStatusChart"></canvas>
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- Panel Pengesahan, Kawalan Modul & Jadual Rekod -->
-    <div class="glass-panel rounded-3xl p-5 sm:p-7">
       <!-- Kawalan Status Modul (Suis ON/OFF oleh Super Admin) -->
-      <div class="mb-5 p-3.5 rounded-2xl bg-slate-900/5 border border-slate-300/60 flex flex-wrap items-center justify-between gap-3">
+      <div class="glass-panel rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2 text-xs font-extrabold text-slate-800">
           <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-600"></i>
           Kawalan Akses Modul (PIC):
@@ -468,7 +484,10 @@
           </label>
         </div>
       </div>
+    </div>
 
+    <!-- TAB 2: SENARAI POL (Penapis Unit, Pengesahan & Jadual Rekod) -->
+    <div id="adminTabSenarai" class="hidden glass-panel rounded-3xl p-5 sm:p-7">
       <!-- Ringkasan Status Semua Unit + 7 Unit (Boleh Ditekan) -->
       <div id="adminUnitStatusGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 mb-4"></div>
 
@@ -508,6 +527,27 @@
           <tfoot id="adminTableFoot" class="bg-slate-100 font-extrabold text-slate-900 border-t-2 border-slate-300"></tfoot>
         </table>
       </div>
+    </div>
+
+    <!-- TAB 3: TAKWIM (Sama seperti paparan Modul 3 PIC) -->
+    <div id="adminTabTakwim" class="hidden glass-panel rounded-3xl p-5 sm:p-7">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Takwim POL BKPP Bersepadu</h2>
+          <p class="text-xs text-slate-600 mt-0.5">Memaparkan semua program yang telah disahkan merentas 7 unit mengikut bulan pelaksanaan.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="text-[11px] font-bold text-slate-600">Tahun:</label>
+          <select id="adminTakwimYearFilter" onchange="renderAdminTakwim()" class="glass-input rounded-xl px-3 py-1.5 text-xs font-bold text-slate-900">
+            <option value="2027" selected>2027</option>
+            <option value="2028">2028</option>
+            <option value="2029">2029</option>
+            <option value="2030">2030</option>
+            <option value="ALL">Semua Tahun</option>
+          </select>
+        </div>
+      </div>
+      <div id="adminTakwimContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </div>
   </div>
 
@@ -780,39 +820,150 @@
     }
 
     // =========================================================================
-    // NAVIGASI 3 KAD KPI
+    // MODUL 3: TAKWIM POL BKPP BERSEPADU (Guna sama untuk PIC & Super Admin)
     // =========================================================================
-    function fetchModuleSettings() {
-      fetch(`${GAS_API_URL}?action=getModuleSettings&t=${Date.now()}`)
-        .then(r => r.json())
-        .then(res => {
-          if (res && res.success && res.settings) {
-            moduleSettings = res.settings;
-            applyModuleSettingsUI();
-          }
-        })
-        .catch(() => {});
+    function renderTakwimTo(containerId, yearFilterId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      if (!adminOverviewData || !adminOverviewData.allItems) {
+        container.innerHTML = '<p class="col-span-full text-sm text-slate-500 text-center py-8">Tiada data ditemui.</p>';
+        return;
+      }
+      const yearEl = document.getElementById(yearFilterId);
+      const yearFilter = yearEl ? yearEl.value : '2027';
+      const approved = adminOverviewData.allItems.filter(it =>
+        it.statusPengesahan === 'Disahkan' && (yearFilter === 'ALL' || String(it.tahun || '2027') === yearFilter)
+      );
+
+      // Legenda warna unit
+      const legendHtml = `
+        <div class="col-span-full flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-white/80 border border-slate-200 mb-1">
+          <span class="text-[11px] font-extrabold text-slate-700 mr-1">Petunjuk Warna Unit:</span>
+          ${ALL_UNITS.map(u => {
+            const c = UNIT_COLORS[u] || { dot: 'bg-slate-500' };
+            return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-[10px] font-bold text-slate-800"><span class="w-2.5 h-2.5 rounded-full ${c.dot}"></span>${u}</span>`;
+          }).join('')}
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-[10px] font-bold text-emerald-900 ml-auto">Shading Hijau = Selesai</span>
+        </div>
+      `;
+
+      // Papar kesemua 12 bulan (Januari - Disember)
+      const monthsHtml = MONTH_NAMES.map(monthName => {
+        const list = sortByExecutionDate(approved.filter(it => String(it.bulan || '').trim().startsWith(monthName)));
+        const weekCounts = {};
+        list.forEach(it => { weekCounts[it.minggu] = (weekCounts[it.minggu] || 0) + 1; });
+
+        return `
+          <div class="glass-card rounded-2xl overflow-hidden border border-indigo-200/90 flex flex-col">
+            <h3 class="text-sm font-extrabold text-white bg-gradient-to-r from-indigo-700 to-blue-700 px-4 py-2.5 flex items-center justify-between shadow-sm">
+              <span>${escapeHtml(monthName)}${yearFilter !== 'ALL' ? ' ' + escapeHtml(yearFilter) : ''}</span>
+              <span class="px-2 py-0.5 rounded-full ${list.length > 0 ? 'bg-white/25 text-white' : 'bg-white/15 text-indigo-100'} text-[10px] font-bold">${list.length} program</span>
+            </h3>
+            <div class="p-3.5 space-y-2 flex-1">
+              ${list.length === 0
+                ? '<p class="text-[11px] text-slate-400 italic py-4 text-center">Tiada program dijadualkan</p>'
+                : list.map(it => {
+                    const overlap = weekCounts[it.minggu] > 1;
+                    const isDone = it.status === 'Selesai';
+                    const uColor = UNIT_COLORS[it.unit] || { border: 'border-l-4 border-l-slate-400', badge: 'bg-slate-100 text-slate-800' };
+                    return `
+                      <div class="p-2.5 rounded-xl border ${isDone ? 'bg-emerald-100/90 border-emerald-400' : 'bg-white/95 border-slate-200'} ${uColor.border}">
+                        <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
+                          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${uColor.badge}">${escapeHtml(it.unit)}</span>
+                          <span class="text-[10px] font-semibold text-slate-600">${escapeHtml(it.minggu)}</span>
+                        </div>
+                        <p class="text-xs font-semibold text-slate-900 leading-snug">${escapeHtml(it.namaAktiviti)}</p>
+                        <div class="flex flex-wrap items-center gap-1 mt-1.5">
+                          ${isDone ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">Selesai</span>' : ''}
+                          ${overlap ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Bertindan</span>' : ''}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = legendHtml + monthsHtml;
     }
 
-    function applyModuleSettingsUI() {
-      const map = [
-        ['cadangan', 'kpiCardCadangan', 'toggleModCadangan'],
-        ['pemantauan', 'kpiCardPemantauan', 'toggleModPemantauan'],
-        ['takwim', 'kpiCardTakwim', 'toggleModTakwim']
-      ];
-      map.forEach(([key, cardId, toggleId]) => {
-        const isActive = moduleSettings[key] !== false;
-        const card = document.getElementById(cardId);
-        if (card) {
-          card.disabled = !isActive;
-          if (isActive) {
-            card.classList.remove('opacity-45', 'grayscale', 'cursor-not-allowed', 'pointer-events-none');
-          } else {
-            card.classList.add('opacity-45', 'grayscale', 'cursor-not-allowed', 'pointer-events-none');
-          }
-        }
-        const toggle = document.getElementById(toggleId);
-        if (toggle) toggle.checked = isActive;
+    function renderTakwim() {
+      renderTakwimTo('takwimContainer', 'takwimYearFilter');
+    }
+
+    function renderAdminTakwim() {
+      renderTakwimTo('adminTakwimContainer', 'adminTakwimYearFilter');
+    }
+
+    function switchAdminTab(tab) {
+      const tabs = {
+        dashboard: ['adminTabDashboard', 'adminTabBtnDashboard'],
+        senarai: ['adminTabSenarai', 'adminTabBtnSenarai'],
+        takwim: ['adminTabTakwim', 'adminTabBtnTakwim']
+      };
+      Object.entries(tabs).forEach(([key, [secId, btnId]]) => {
+        const sec = document.getElementById(secId);
+        const btn = document.getElementById(btnId);
+        if (sec) sec.classList.toggle('hidden', key !== tab);
+        if (btn) btn.classList.toggle('active', key === tab);
+      });
+      if (tab === 'dashboard') renderAdminDashboardCharts();
+      if (tab === 'takwim') renderAdminTakwim();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // PANEL SUPER ADMIN
+    // =========================================================================
+    function openAdminModal() {
+      document.getElementById('adminPasswordInput').value = '';
+      document.getElementById('adminLoginError').classList.add('hidden');
+      const m = document.getElementById('adminLoginModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeAdminLoginModal() {
+      const m = document.getElementById('adminLoginModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function verifyAdminPassword(e) {
+      e.preventDefault();
+      if (document.getElementById('adminPasswordInput').value === ADMIN_PASSWORD) {
+        closeAdminLoginModal();
+        document.getElementById('authSection').classList.add('hidden');
+        document.getElementById('portalSection').classList.add('hidden');
+        document.getElementById('adminSection').classList.remove('hidden');
+        switchAdminTab('dashboard');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        lucide.createIcons();
+        fetchModuleSettings();
+        fetchAdminOverview();
+      } else {
+        document.getElementById('adminLoginError').classList.remove('hidden');
+      }
+    }
+
+    function closeAdminModal() {
+      document.getElementById('adminSection').classList.add('hidden');
+      if (currentUser && currentUser.emel) {
+        document.getElementById('portalSection').classList.remove('hidden');
+      } else {
+        document.getElementById('authSection').classList.remove('hidden');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function fetchAdminOverview() {
+      const tbody = document.getElementById('adminTableBody');
+      tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-500">Sedang memuat turun data semua unit...</td></tr>';
+      loadOverviewData(() => {
+        renderAdminDashboardCharts();
+        renderAdminSummary();
+        renderAdminTable();
+        renderAdminTakwim();
       });
     }
 
