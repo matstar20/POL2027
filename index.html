@@ -313,7 +313,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
           <h2 class="text-lg font-extrabold text-slate-900">Takwim POL BKPP Bersepadu</h2>
-          <p class="text-xs text-slate-600 mt-0.5">Memaparkan semua program yang telah disahkan merentas 7 unit mengikut bulan pelaksanaan.</p>
+          <p class="text-xs text-slate-600 mt-0.5">Memaparkan semua program (Disahkan &amp; Belum Disahkan) merentas 7 unit mengikut bulan pelaksanaan.</p>
         </div>
         <div class="flex items-center gap-2">
           <label class="text-[11px] font-bold text-slate-600">Tahun:</label>
@@ -413,7 +413,7 @@
         <div class="glass-panel rounded-3xl p-5">
           <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Jumlah Program</p>
           <p id="admKpiTotalProg" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0</p>
-          <p id="admKpiStatusSplit" class="text-[11px] font-semibold text-emerald-700 mt-1">0 Disahkan &bull; 0 Belum</p>
+          <p id="admKpiStatusSplit" class="text-[11px] font-semibold text-emerald-700 mt-1">0 Disahkan &bull; 0 Belum Disahkan</p>
         </div>
         <div class="glass-panel rounded-3xl p-5">
           <p class="text-[11px] font-bold uppercase tracking-wider text-blue-700">Jumlah Anggaran</p>
@@ -534,7 +534,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
           <h2 class="text-lg font-extrabold text-slate-900">Takwim POL BKPP Bersepadu</h2>
-          <p class="text-xs text-slate-600 mt-0.5">Memaparkan semua program yang telah disahkan merentas 7 unit mengikut bulan pelaksanaan.</p>
+          <p class="text-xs text-slate-600 mt-0.5">Memaparkan semua program (Disahkan &amp; Belum Disahkan) merentas 7 unit mengikut bulan pelaksanaan.</p>
         </div>
         <div class="flex items-center gap-2">
           <label class="text-[11px] font-bold text-slate-600">Tahun:</label>
@@ -622,7 +622,7 @@
   <div id="printArea" class="hidden print-only p-8 text-slate-900"></div>
 
   <script>
-    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzAN0XcXg8tvgUNYEldvSqUtJeTfmMZebhj4w4-HnxLkrGxxLpu2hIcuP9yYeFNCl66/exec';
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwxUHNFRfcTTJuTDHiF2_5Hd_inIs4w173FqcSO2e3VDiXIFtArHTQwjAahg8YitSTa/exec';
     const ALL_UNITS = ['Unit K', 'Unit H', 'Unit M', 'Unit UP', 'Unit L', 'Unit J', 'Unit IO'];
     const SECTION_UNITS = {
       'Seksyen Hal Ehwal Kabinet': ['Unit K'],
@@ -870,7 +870,7 @@
       const yearEl = document.getElementById(yearFilterId);
       const yearFilter = yearEl ? yearEl.value : '2027';
       const approved = adminOverviewData.allItems.filter(it =>
-        it.statusPengesahan === 'Disahkan' && (yearFilter === 'ALL' || String(it.tahun || '2027') === yearFilter)
+        (yearFilter === 'ALL' || String(it.tahun || '2027') === yearFilter)
       );
 
       // Legenda warna unit
@@ -881,7 +881,10 @@
             const c = UNIT_COLORS[u] || { dot: 'bg-slate-500' };
             return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-[10px] font-bold text-slate-800"><span class="w-2.5 h-2.5 rounded-full ${c.dot}"></span>${u}</span>`;
           }).join('')}
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-[10px] font-bold text-emerald-900 ml-auto">Shading Hijau = Selesai</span>
+          <div class="flex flex-wrap items-center gap-1.5 ml-auto">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-dashed border-amber-400 text-[10px] font-bold text-amber-900">Belum Disahkan</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-[10px] font-bold text-emerald-900">Shading Hijau = Selesai</span>
+          </div>
         </div>
       `;
 
@@ -903,15 +906,20 @@
                 : list.map(it => {
                     const overlap = weekCounts[it.minggu] > 1;
                     const isDone = it.status === 'Selesai';
+                    const isApproved = it.statusPengesahan === 'Disahkan';
                     const uColor = UNIT_COLORS[it.unit] || { border: 'border-l-4 border-l-slate-400', badge: 'bg-slate-100 text-slate-800' };
+                    const cardStyle = isDone
+                      ? 'bg-emerald-100/90 border-emerald-400'
+                      : (!isApproved ? 'bg-amber-50/75 border-dashed border-amber-300' : 'bg-white/95 border-slate-200');
                     return `
-                      <div class="p-2.5 rounded-xl border ${isDone ? 'bg-emerald-100/90 border-emerald-400' : 'bg-white/95 border-slate-200'} ${uColor.border}">
+                      <div class="p-2.5 rounded-xl border ${cardStyle} ${uColor.border}">
                         <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
                           <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${uColor.badge}">${escapeHtml(it.unit)}</span>
                           <span class="text-[10px] font-semibold text-slate-600">${escapeHtml(it.minggu)}</span>
                         </div>
                         <p class="text-xs font-semibold text-slate-900 leading-snug">${escapeHtml(it.namaAktiviti)}</p>
                         <div class="flex flex-wrap items-center gap-1 mt-1.5">
+                          ${!isApproved ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500 text-white">Belum Disahkan</span>' : ''}
                           ${isDone ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">Selesai</span>' : ''}
                           ${overlap ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Bertindan</span>' : ''}
                         </div>
@@ -1744,7 +1752,7 @@
       const pct = sumDiluluskan > 0 ? ((sumSebenar / sumDiluluskan) * 100).toFixed(1) : '0.0';
 
       document.getElementById('admKpiTotalProg').textContent = totalProg;
-      document.getElementById('admKpiStatusSplit').textContent = `${disahkanCount} Disahkan \u2022 ${belumCount} Belum`;
+      document.getElementById('admKpiStatusSplit').textContent = `${disahkanCount} Disahkan \u2022 ${belumCount} Belum Disahkan`;
       document.getElementById('admKpiAnggaran').textContent = 'RM ' + sumAnggaran.toLocaleString('ms-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       document.getElementById('admKpiDiluluskan').textContent = 'RM ' + sumDiluluskan.toLocaleString('ms-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       document.getElementById('admKpiSebenar').textContent = 'RM ' + sumSebenar.toLocaleString('ms-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
