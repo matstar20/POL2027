@@ -707,6 +707,44 @@
         .catch(err => { if (onError) onError(err); });
     }
 
+    function fetchModuleSettings() {
+      fetch(`${GAS_API_URL}?action=getModuleSettings&t=${Date.now()}`)
+        .then(r => r.json())
+        .then(res => {
+          if (res && res.success && res.settings) {
+            moduleSettings = {
+              cadangan: res.settings.cadangan !== false,
+              pemantauan: res.settings.pemantauan !== false,
+              takwim: res.settings.takwim !== false
+            };
+            applyModuleSettingsUI();
+          }
+        })
+        .catch(() => {});
+    }
+
+    function applyModuleSettingsUI() {
+      const t1 = document.getElementById('toggleModCadangan');
+      const t2 = document.getElementById('toggleModPemantauan');
+      const t3 = document.getElementById('toggleModTakwim');
+      if (t1) t1.checked = moduleSettings.cadangan !== false;
+      if (t2) t2.checked = moduleSettings.pemantauan !== false;
+      if (t3) t3.checked = moduleSettings.takwim !== false;
+
+      const cardMap = {
+        cadangan: 'kpiCardCadangan',
+        pemantauan: 'kpiCardPemantauan',
+        takwim: 'kpiCardTakwim'
+      };
+      Object.entries(cardMap).forEach(([key, cardId]) => {
+        const card = document.getElementById(cardId);
+        if (!card) return;
+        const isActive = moduleSettings[key] !== false;
+        card.classList.toggle('opacity-50', !isActive);
+        card.classList.toggle('grayscale', !isActive);
+      });
+    }
+
     function switchAuthTab(tab) {
       const isLogin = tab === 'login';
       document.getElementById('authTabLogin').classList.toggle('active', isLogin);
