@@ -858,6 +858,471 @@
     }
 
     // =========================================================================
+    // FUNGSI PORTAL PIC: MODUL 1 (CADANGAN) & MODUL 2 (PEMANTAUAN)
+    // =========================================================================
+    function openPortalView(view) {
+      if (moduleSettings[view] === false) {
+        showToast('Maaf, modul ini sedang ditutup oleh Super Admin.', 'error');
+        return;
+      }
+      ['viewCadangan', 'viewPemantauan', 'viewTakwim'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+
+      if (view === 'cadangan') {
+        document.getElementById('viewCadangan').classList.remove('hidden');
+        updateYearLabels();
+        fetchSavedUnitList();
+      } else if (view === 'pemantauan') {
+        document.getElementById('viewPemantauan').classList.remove('hidden');
+        fetchSavedUnitList(true);
+      } else if (view === 'takwim') {
+        document.getElementById('viewTakwim').classList.remove('hidden');
+        loadOverviewForTakwim();
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updateYearLabels() {
+      const year = document.getElementById('filterTahun')?.value || '2027';
+      const bulanSel = document.getElementById('row_bulan_0');
+      if (bulanSel) {
+        const currentVal = bulanSel.value;
+        bulanSel.innerHTML = `<option value="">-- Pilih Bulan --</option>` +
+          MONTH_NAMES.map(m => `<option value="${m} ${year}">${m} ${year}</option>`).join('');
+        if (currentVal) {
+          const monthOnly = currentVal.split(' ')[0];
+          bulanSel.value = `${monthOnly} ${year}`;
+        }
+      }
+    }
+
+    function resetRows() {
+      const container = document.getElementById('rowsContainer');
+      if (!container) return;
+      const year = document.getElementById('filterTahun')?.value || '2027';
+      editingRecordId = '';
+      const btnCancel = document.getElementById('btnCancelEdit');
+      const btnSubmitText = document.getElementById('btnSubmitText');
+      if (btnCancel) btnCancel.classList.add('hidden');
+      if (btnSubmitText) btnSubmitText.textContent = 'Simpan Program';
+
+      container.innerHTML = `
+        <div class="glass-card rounded-2xl p-4 sm:p-5 border border-white/80">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+            <div class="md:col-span-3">
+              <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Kategori *</label>
+              <select id="row_kategori_0" required class="glass-input w-full rounded-xl px-3 py-2 text-xs font-semibold text-slate-900">
+                <option value="">-- Pilih Kategori --</option>
+                ${CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}
+              </select>
+            </div>
+            <div class="md:col-span-6">
+              <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Nama Aktiviti / Program *</label>
+              <input type="text" id="row_nama_0" required placeholder="Contoh: Bengkel Pemantapan Dasar 2027" class="glass-input w-full rounded-xl px-3 py-2 text-xs font-medium text-slate-900">
+            </div>
+            <div class="md:col-span-3">
+              <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Anggaran Kos (RM) *</label>
+              <input type="number" step="0.01" min="0" id="row_kos_0" required placeholder="0.00" class="glass-input w-full rounded-xl px-3 py-2 text-xs font-bold text-slate-900">
+            </div>
+            <div class="md:col-span-4">
+              <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Lokasi *</label>
+              <select id="row_lokasi_0" required class="glass-input w-full rounded-xl px-3 py-2 text-xs font-semibold text-slate-900">
+                ${LOCATIONS.map(loc => `<option value="${loc}">${loc}</option>`).join('')}
+              </select>
+            </div>
+            <div class="md:col-span-4">
+              <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Bulan Pelaksanaan *</label>
+              <select id="row_bulan_0" required class="glass-input w-full rounded-xl px-3 py-2 text-xs font-semibold text-slate-900">
+                <option value="">-- Pilih Bulan --</option>
+                ${MONTH_NAMES.map(m => `<option value="${m} ${year}">${m} ${year}</option>`).join('')}
+              </select>
+            </div>
+            <div class="md:col-span-4">
+              <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Minggu Pelaksanaan *</label>
+              <select id="row_minggu_0" required class="glass-input w-full rounded-xl px-3 py-2 text-xs font-semibold text-slate-900">
+                ${WEEKS.map(w => `<option value="${w}">${w}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function cancelEditItem() {
+      resetRows();
+      showToast('Kemaskini dibatalkan.', 'info');
+    }
+
+    function editSavedItem(id) {
+      const it = currentSavedUnitItems.find(x => x.id === id);
+      if (!it) return;
+      if (it.statusPengesahan === 'Disahkan') {
+        showToast('Program yang telah disahkan tidak boleh diubah.', 'error');
+        return;
+      }
+      editingRecordId = it.id;
+      document.getElementById('filterTahun').value = String(it.tahun || '2027');
+      updateYearLabels();
+      document.getElementById('row_kategori_0').value = it.kategori || '';
+      document.getElementById('row_nama_0').value = it.namaAktiviti || '';
+      document.getElementById('row_kos_0').value = it.kos || 0;
+      document.getElementById('row_lokasi_0').value = it.lokasi || 'Dalaman';
+      document.getElementById('row_bulan_0').value = it.bulan || '';
+      document.getElementById('row_minggu_0').value = it.minggu || 'Minggu 1';
+
+      document.getElementById('btnCancelEdit').classList.remove('hidden');
+      document.getElementById('btnSubmitText').textContent = 'Kemaskini Program';
+      document.getElementById('polForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      if (!currentUser || !currentUser.unit) {
+        showToast('Sila log masuk semula.', 'error');
+        return;
+      }
+      const item = {
+        kategori: document.getElementById('row_kategori_0').value,
+        namaAktiviti: document.getElementById('row_nama_0').value.trim(),
+        kos: parseFloat(document.getElementById('row_kos_0').value) || 0,
+        lokasi: document.getElementById('row_lokasi_0').value || 'Dalaman',
+        bulan: document.getElementById('row_bulan_0').value,
+        minggu: document.getElementById('row_minggu_0').value,
+        tahun: document.getElementById('filterTahun').value || '2027'
+      };
+
+      if (editingRecordId) {
+        showLoading('Mengemaskini program...');
+        callApiPost({ action: 'updatePolItem', unit: currentUser.unit, id: editingRecordId, ...item }, res => {
+          hideLoading();
+          if (!res || !res.success) {
+            showToast('Gagal mengemaskini: ' + (res ? res.error : ''), 'error');
+            return;
+          }
+          showToast('Program berjaya dikemaskini!', 'success');
+          resetRows();
+          fetchSavedUnitList();
+        }, err => {
+          hideLoading();
+          showToast('Ralat: ' + err.message, 'error');
+        });
+        return;
+      }
+
+      showLoading('Menyimpan cadangan POL...');
+      callApiPost({
+        unit: currentUser.unit,
+        seksyen: getSectionByUnit(currentUser.unit),
+        namaPengisi: currentUser.nama || '',
+        items: [item]
+      }, res => {
+        hideLoading();
+        if (!res || !res.success) {
+          showToast('Gagal menyimpan: ' + (res ? res.error : ''), 'error');
+          return;
+        }
+        lastSavedResponse = { unit: currentUser.unit, items: res.savedItems || [item] };
+        openSuccessModal(lastSavedResponse);
+        resetRows();
+        fetchSavedUnitList();
+      }, err => {
+        hideLoading();
+        showToast('Gagal menyambung ke server: ' + err.message, 'error');
+      });
+    }
+
+    function fetchSavedUnitList(renderMonitorAfter = false) {
+      if (!currentUser || !currentUser.unit) return;
+      const listEl = document.getElementById('savedUnitListContainer');
+      const monEl = document.getElementById('monitoringContainer');
+      if (listEl) listEl.innerHTML = '<p class="text-xs text-slate-500 py-4 text-center">Memuatkan senarai program...</p>';
+      if (monEl && renderMonitorAfter) monEl.innerHTML = '<p class="text-xs text-slate-500 py-4 text-center">Memuatkan data pemantauan...</p>';
+
+      fetch(`${GAS_API_URL}?action=getUnitData&unit=${encodeURIComponent(currentUser.unit)}&t=${Date.now()}`)
+        .then(r => r.json())
+        .then(res => {
+          if (!res || !res.success) {
+            showToast('Gagal memuat turun data: ' + (res ? res.error : ''), 'error');
+            return;
+          }
+          currentSavedUnitItems = res.items || [];
+          renderSavedUnitList();
+          if (renderMonitorAfter) renderMonitoring();
+        })
+        .catch(err => showToast('Ralat rangkaian: ' + err.message, 'error'));
+    }
+
+    function renderSavedUnitList() {
+      const container = document.getElementById('savedUnitListContainer');
+      if (!container) return;
+      const year = document.getElementById('filterTahun')?.value || '2027';
+      const filtered = sortByExecutionDate(currentSavedUnitItems.filter(it => String(it.tahun || '2027') === year));
+      const totalKos = filtered.reduce((s, it) => s + (parseFloat(it.kos) || 0), 0);
+
+      document.getElementById('savedTotalCount').textContent = filtered.length;
+      document.getElementById('savedTotalKos').textContent = 'RM ' + totalKos.toLocaleString('ms-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-500 text-center py-6 glass-card rounded-2xl">Belum ada program disimpan bagi tahun ini.</p>';
+        return;
+      }
+
+      container.innerHTML = filtered.map((it, i) => {
+        const isOk = it.statusPengesahan === 'Disahkan';
+        return `
+          <div class="glass-card rounded-2xl p-3.5 border border-white/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold">#${i + 1}</span>
+                <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold">${escapeHtml(it.kategori)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isOk ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${isOk ? 'Telah Disahkan' : 'Belum Disahkan'}</span>
+              </div>
+              <p class="text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(it.namaAktiviti)}</p>
+              <p class="text-[11px] text-slate-600">
+                ${escapeHtml(it.bulan)} &bull; ${escapeHtml(it.minggu)} &bull; Lokasi: <strong>${escapeHtml(it.lokasi || 'Dalaman')}</strong> &bull; Anggaran: <strong>RM ${Number(it.kos || 0).toLocaleString('ms-MY', { minimumFractionDigits: 2 })}</strong>
+              </p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${isOk ? '<span class="text-[11px] font-bold text-emerald-700">Terkunci</span>' : `
+                <button type="button" onclick="editSavedItem('${escapeHtml(it.id)}')" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold transition">Edit</button>
+                <button type="button" onclick="deleteSavedItem('${escapeHtml(it.id)}')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold transition">Padam</button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function deleteSavedItem(id) {
+      if (!currentUser || !currentUser.unit) return;
+      showLoading('Memadam rekod...');
+      callApiPost({ action: 'deletePolItem', unit: currentUser.unit, id }, res => {
+        hideLoading();
+        if (!res || !res.success) {
+          showToast('Gagal memadam: ' + (res ? res.error : ''), 'error');
+          return;
+        }
+        showToast('Rekod berjaya dipadam.', 'success');
+        fetchSavedUnitList();
+      }, err => {
+        hideLoading();
+        showToast('Ralat: ' + err.message, 'error');
+      });
+    }
+
+    function renderMonitoring() {
+      const container = document.getElementById('monitoringContainer');
+      if (!container) return;
+      const approved = sortByExecutionDate(currentSavedUnitItems.filter(it => it.statusPengesahan === 'Disahkan'));
+      if (approved.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-500 text-center py-8 glass-card rounded-2xl">Tiada program yang telah disahkan bagi unit anda buat masa ini.</p>';
+        return;
+      }
+
+      container.innerHTML = approved.map(it => `
+        <div class="glass-card rounded-2xl p-4 border border-emerald-200/80 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Disahkan &bull; ${escapeHtml(it.tahun || '2027')}</span>
+              <h4 class="text-sm font-extrabold text-slate-900 mt-1">${escapeHtml(it.namaAktiviti)}</h4>
+              <p class="text-[11px] text-slate-600">Jadual Asal: ${escapeHtml(it.bulan)} (${escapeHtml(it.minggu)}) &bull; Kos Diluluskan: <strong>RM ${Number(it.kosDiluluskan || 0).toLocaleString('ms-MY', { minimumFractionDigits: 2 })}</strong></p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Status Program</label>
+              <select id="mon_status_${it.id}" class="glass-input w-full rounded-xl px-2.5 py-2 text-xs font-semibold">
+                ${STATUS_LIST.map(s => `<option value="${s}" ${(it.status || 'Dalam Perancangan') === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Kos Sebenar (RM)</label>
+              <input type="number" step="0.01" id="mon_kos_${it.id}" value="${it.kosSebenar || 0}" class="glass-input w-full rounded-xl px-2.5 py-2 text-xs font-bold">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Bulan Sebenar</label>
+              <select id="mon_bulan_${it.id}" class="glass-input w-full rounded-xl px-2.5 py-2 text-xs font-semibold">
+                <option value="">-- Sama / Pilih --</option>
+                ${MONTH_NAMES.map(m => `<option value="${m}" ${it.bulanSebenar === m ? 'selected' : ''}>${m}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Catatan</label>
+            <textarea id="mon_catatan_${it.id}" rows="2" placeholder="Catatan pelaksanaan..." class="glass-input w-full rounded-xl px-3 py-2 text-xs">${escapeHtml(it.catatan || '')}</textarea>
+          </div>
+          <div class="flex justify-end">
+            <button type="button" onclick="saveMonitoringItem('${escapeHtml(it.id)}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition">
+              Simpan Pemantauan
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function saveMonitoringItem(id) {
+      if (!currentUser || !currentUser.unit) return;
+      const payload = {
+        action: 'updateMonitoringItem',
+        unit: currentUser.unit,
+        id,
+        status: document.getElementById(`mon_status_${id}`).value,
+        kosSebenar: parseFloat(document.getElementById(`mon_kos_${id}`).value) || 0,
+        bulanSebenar: document.getElementById(`mon_bulan_${id}`).value,
+        catatan: document.getElementById(`mon_catatan_${id}`).value.trim()
+      };
+      showLoading('Menyimpan status pemantauan...');
+      callApiPost(payload, res => {
+        hideLoading();
+        if (!res || !res.success) {
+          showToast('Gagal menyimpan: ' + (res ? res.error : ''), 'error');
+          return;
+        }
+        showToast('Status pemantauan dikemaskini!', 'success');
+        fetchSavedUnitList(true);
+      }, err => {
+        hideLoading();
+        showToast('Ralat: ' + err.message, 'error');
+      });
+    }
+
+    function loadOverviewForTakwim() {
+      const container = document.getElementById('takwimContainer');
+      if (container) container.innerHTML = '<p class="col-span-full text-xs text-slate-500 text-center py-8">Memuatkan takwim bersepadu...</p>';
+      fetch(`${GAS_API_URL}?action=getAdminOverview&t=${Date.now()}`)
+        .then(r => r.json())
+        .then(res => {
+          if (res && res.success) {
+            adminOverviewData = res;
+            renderTakwim();
+          } else {
+            showToast('Gagal memuat turun takwim: ' + (res ? res.error : ''), 'error');
+          }
+        })
+        .catch(err => showToast('Ralat rangkaian: ' + err.message, 'error'));
+    }
+
+    // =========================================================================
+    // MODAL & PANEL SUPER ADMIN
+    // =========================================================================
+    function openAdminModal() {
+      const modal = document.getElementById('adminLoginModal');
+      document.getElementById('adminPasswordInput').value = '';
+      document.getElementById('adminLoginError').classList.add('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeAdminLoginModal() {
+      const modal = document.getElementById('adminLoginModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function verifyAdminPassword(e) {
+      e.preventDefault();
+      const pw = document.getElementById('adminPasswordInput').value;
+      const errEl = document.getElementById('adminLoginError');
+      if (pw !== ADMIN_PASSWORD) {
+        errEl.classList.remove('hidden');
+        return;
+      }
+      closeAdminLoginModal();
+      document.getElementById('authSection').classList.add('hidden');
+      document.getElementById('portalSection').classList.add('hidden');
+      document.getElementById('adminSection').classList.remove('hidden');
+      fetchModuleSettings();
+      switchAdminTab('dashboard');
+      fetchAdminOverview();
+    }
+
+    function closeAdminModal() {
+      document.getElementById('adminSection').classList.add('hidden');
+      document.getElementById('authSection').classList.remove('hidden');
+    }
+
+    function fetchAdminOverview() {
+      showLoading('Memuatkan data keseluruhan BKPP...');
+      fetch(`${GAS_API_URL}?action=getAdminOverview&t=${Date.now()}`)
+        .then(r => r.json())
+        .then(res => {
+          hideLoading();
+          if (!res || !res.success) {
+            showToast('Gagal memuat turun data: ' + (res ? res.error : ''), 'error');
+            return;
+          }
+          adminOverviewData = res;
+          renderAdminSummary();
+          renderAdminTable();
+          renderAdminDashboardCharts();
+          renderAdminTakwim();
+          if (window.lucide) lucide.createIcons();
+        })
+        .catch(err => {
+          hideLoading();
+          showToast('Ralat rangkaian: ' + err.message, 'error');
+        });
+    }
+
+    function updateModuleSetting(modKey, isEnabled) {
+      moduleSettings[modKey] = !!isEnabled;
+      applyModuleSettingsUI();
+      callApiPost({ action: 'saveModuleSettings', settings: moduleSettings }, res => {
+        if (res && res.success) {
+          showToast(`Modul ${modKey} ${isEnabled ? 'dibuka' : 'ditutup'}.`, 'success');
+        }
+      }, () => {});
+    }
+
+    // =========================================================================
+    // MODAL KEJAYAAN, CSV & CETAKAN
+    // =========================================================================
+    function openSuccessModal(data) {
+      const tbody = document.getElementById('modalTableBody');
+      const items = data.items || [];
+      tbody.innerHTML = items.map((it, idx) => `
+        <tr>
+          <td class="p-3">${idx + 1}</td>
+          <td class="p-3">${escapeHtml(it.kategori)}</td>
+          <td class="p-3 font-semibold">${escapeHtml(it.namaAktiviti)}</td>
+          <td class="p-3 text-right">${Number(it.kos || 0).toLocaleString('ms-MY', { minimumFractionDigits: 2 })}</td>
+          <td class="p-3 text-center">${escapeHtml(it.bulan)}</td>
+        </tr>
+      `).join('');
+      const modal = document.getElementById('successModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('successModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function downloadCSV() {
+      if (!lastSavedResponse || !lastSavedResponse.items) return;
+      const rows = [['Bil', 'Kategori', 'Nama Program', 'Lokasi', 'Kos (RM)', 'Bulan', 'Minggu']];
+      lastSavedResponse.items.forEach((it, idx) => {
+        rows.push([idx + 1, it.kategori, it.namaAktiviti, it.lokasi || 'Dalaman', it.kos, it.bulan, it.minggu]);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `POL_${lastSavedResponse.unit || 'BKPP'}.csv`;
+      a.click();
+    }
+
+    function printReceipt() {
+      window.print();
+    }
+
+    // =========================================================================
     // MODUL 3: TAKWIM POL BKPP BERSEPADU (Guna sama untuk PIC & Super Admin)
     // =========================================================================
     function renderTakwim() {
@@ -866,6 +1331,78 @@
 
     function renderAdminTakwim() {
       renderTakwimTo('adminTakwimContainer', 'adminTakwimYearFilter');
+    }
+
+    function renderTakwimTo(containerId, yearFilterId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      if (!adminOverviewData || !adminOverviewData.allItems) {
+        container.innerHTML = '<p class="col-span-full text-sm text-slate-500 text-center py-8">Tiada data ditemui.</p>';
+        return;
+      }
+      const yearEl = document.getElementById(yearFilterId);
+      const yearFilter = yearEl ? yearEl.value : '2027';
+      const listAll = adminOverviewData.allItems.filter(it =>
+        yearFilter === 'ALL' || String(it.tahun || '2027') === yearFilter
+      );
+
+      // Legenda warna unit + status
+      const legendHtml = `
+        <div class="col-span-full flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-white/80 border border-slate-200 mb-1">
+          <span class="text-[11px] font-extrabold text-slate-700 mr-1">Petunjuk Warna Unit:</span>
+          ${ALL_UNITS.map(u => {
+            const c = UNIT_COLORS[u] || { dot: 'bg-slate-500' };
+            return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-[10px] font-bold text-slate-800"><span class="w-2.5 h-2.5 rounded-full ${c.dot}"></span>${u}</span>`;
+          }).join('')}
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 border border-dashed border-amber-400 text-[10px] font-bold text-amber-900 ml-auto">Belum Disahkan</span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-[10px] font-bold text-emerald-900">Hijau = Selesai</span>
+        </div>
+      `;
+
+      // Papar kesemua 12 bulan (Januari - Disember)
+      const monthsHtml = MONTH_NAMES.map(monthName => {
+        const list = sortByExecutionDate(listAll.filter(it => String(it.bulan || '').trim().startsWith(monthName)));
+        const weekCounts = {};
+        list.forEach(it => { weekCounts[it.minggu] = (weekCounts[it.minggu] || 0) + 1; });
+
+        return `
+          <div class="glass-card rounded-2xl overflow-hidden border border-indigo-200/90 flex flex-col">
+            <h3 class="text-sm font-extrabold text-white bg-gradient-to-r from-indigo-700 to-blue-700 px-4 py-2.5 flex items-center justify-between shadow-sm">
+              <span>${escapeHtml(monthName)}${yearFilter !== 'ALL' ? ' ' + escapeHtml(yearFilter) : ''}</span>
+              <span class="px-2 py-0.5 rounded-full ${list.length > 0 ? 'bg-white/25 text-white' : 'bg-white/15 text-indigo-100'} text-[10px] font-bold">${list.length} program</span>
+            </h3>
+            <div class="p-3.5 space-y-2 flex-1">
+              ${list.length === 0
+                ? '<p class="text-[11px] text-slate-400 italic py-4 text-center">Tiada program dijadualkan</p>'
+                : list.map(it => {
+                    const overlap = weekCounts[it.minggu] > 1;
+                    const isApproved = it.statusPengesahan === 'Disahkan';
+                    const isDone = it.status === 'Selesai';
+                    const uColor = UNIT_COLORS[it.unit] || { border: 'border-l-4 border-l-slate-400', badge: 'bg-slate-100 text-slate-800' };
+                    const cardBg = isDone
+                      ? 'bg-emerald-100/90 border-emerald-400'
+                      : (!isApproved ? 'bg-amber-50/90 border-amber-300 border-dashed' : 'bg-white/95 border-slate-200');
+                    return `
+                      <div class="p-2.5 rounded-xl border ${cardBg} ${uColor.border}">
+                        <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
+                          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${uColor.badge}">${escapeHtml(it.unit)}</span>
+                          <span class="text-[10px] font-semibold text-slate-600">${escapeHtml(it.minggu)}</span>
+                        </div>
+                        <p class="text-xs font-semibold text-slate-900 leading-snug">${escapeHtml(it.namaAktiviti)}</p>
+                        <div class="flex flex-wrap items-center gap-1 mt-1.5">
+                          ${!isApproved ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500 text-white">Belum Disahkan</span>' : ''}
+                          ${isDone ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">Selesai</span>' : ''}
+                          ${overlap ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-orange-100 text-orange-800">Bertindan</span>' : ''}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = legendHtml + monthsHtml;
     }
 
     function switchAdminTab(tab) {
@@ -886,784 +1423,8 @@
     }
 
     // =========================================================================
-    // PANEL SUPER ADMIN
+    // DASHBOARD ANALITIK SUPER ADMIN (Bahagian pendua telah dibersihkan)
     // =========================================================================
-    function openAdminModal() {
-      document.getElementById('adminPasswordInput').value = '';
-      document.getElementById('adminLoginError').classList.add('hidden');
-      const m = document.getElementById('adminLoginModal');
-      m.classList.remove('hidden'); m.classList.add('flex');
-      lucide.createIcons();
-    }
-
-    function closeAdminLoginModal() {
-      const m = document.getElementById('adminLoginModal');
-      m.classList.add('hidden'); m.classList.remove('flex');
-    }
-
-    function verifyAdminPassword(e) {
-      e.preventDefault();
-      if (document.getElementById('adminPasswordInput').value === ADMIN_PASSWORD) {
-        closeAdminLoginModal();
-        document.getElementById('authSection').classList.add('hidden');
-        document.getElementById('portalSection').classList.add('hidden');
-        document.getElementById('adminSection').classList.remove('hidden');
-        switchAdminTab('dashboard');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        lucide.createIcons();
-        fetchModuleSettings();
-        fetchAdminOverview();
-      } else {
-        document.getElementById('adminLoginError').classList.remove('hidden');
-      }
-    }
-
-    function closeAdminModal() {
-      document.getElementById('adminSection').classList.add('hidden');
-      if (currentUser && currentUser.emel) {
-        document.getElementById('portalSection').classList.remove('hidden');
-      } else {
-        document.getElementById('authSection').classList.remove('hidden');
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function fetchAdminOverview() {
-      const tbody = document.getElementById('adminTableBody');
-      tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-500">Sedang memuat turun data semua unit...</td></tr>';
-      loadOverviewData(() => {
-        renderAdminDashboardCharts();
-        renderAdminSummary();
-        renderAdminTable();
-        renderAdminTakwim();
-      });
-    }
-
-    function updateModuleSetting(modKey, isActive) {
-      moduleSettings[modKey] = !!isActive;
-      applyModuleSettingsUI();
-      callApiPost({ action: 'saveModuleSettings', settings: moduleSettings }, res => {
-        if (res && res.success) {
-          showToast(`Modul ${modKey.toUpperCase()} kini ${isActive ? 'AKTIF (ON)' : 'DITUTUP (OFF)'}.`, 'success');
-        } else {
-          showToast('Gagal menyimpan tetapan modul.', 'error');
-        }
-      }, () => showToast('Ralat sambungan semasa menyimpan tetapan modul.', 'error'));
-    }
-
-    function openPortalView(view) {
-      if (moduleSettings[view] === false) {
-        showToast('Modul ini sedang ditutup buat sementara waktu oleh Super Admin.', 'error');
-        return;
-      }
-      const views = {
-        cadangan: ['viewCadangan', 'kpiCardCadangan', 'ring-blue-500/30'],
-        pemantauan: ['viewPemantauan', 'kpiCardPemantauan', 'ring-emerald-500/30'],
-        takwim: ['viewTakwim', 'kpiCardTakwim', 'ring-indigo-500/30']
-      };
-      Object.entries(views).forEach(([key, [secId, cardId, ringClass]]) => {
-        document.getElementById(secId).classList.toggle('hidden', key !== view);
-        const card = document.getElementById(cardId);
-        if (key === view) {
-          card.classList.add('ring-4', ringClass);
-        } else {
-          card.classList.remove('ring-4', ringClass);
-        }
-      });
-
-      if (view === 'cadangan') {
-        fetchSavedUnitList();
-      } else if (view === 'pemantauan') {
-        loadOverviewData(() => renderMonitoringList());
-      } else if (view === 'takwim') {
-        loadOverviewData(() => renderTakwim());
-      }
-      lucide.createIcons();
-    }
-
-    function loadOverviewData(callback) {
-      fetch(`${GAS_API_URL}?action=getAdminOverview&t=${Date.now()}`)
-        .then(r => r.json())
-        .then(res => {
-          if (res && res.success) {
-            adminOverviewData = res;
-            if (callback) callback();
-          } else {
-            showToast('Gagal memuat turun data: ' + (res ? res.error : ''), 'error');
-          }
-        })
-        .catch(err => showToast('Ralat sambungan API: ' + err.message, 'error'));
-    }
-
-    // =========================================================================
-    // MODUL 1: BORANG CADANGAN POL UNIT
-    // =========================================================================
-    function getActiveYear() {
-      const el = document.getElementById('filterTahun');
-      return el ? el.value : '2027';
-    }
-
-    function getMonthsForYear(year) {
-      return MONTH_NAMES.map(m => `${m} ${year}`);
-    }
-
-    function updateYearLabels() {
-      const year = getActiveYear();
-      const months = getMonthsForYear(year);
-      document.querySelectorAll('.field-bulan').forEach(sel => {
-        if (sel.disabled) return;
-        const currentMonthName = (sel.value || '').split(' ')[0];
-        sel.innerHTML = months.map(m => `<option value="${m}" ${m.startsWith(currentMonthName) ? 'selected' : ''}>${m}</option>`).join('');
-      });
-    }
-
-    function populateUnits() {
-      const seksyen = document.getElementById('seksyen').value;
-      const unitSelect = document.getElementById('unit');
-      unitSelect.innerHTML = '<option value="">-- Pilih Unit --</option>';
-      if (seksyen && SECTION_UNITS[seksyen]) {
-        unitSelect.disabled = false;
-        SECTION_UNITS[seksyen].forEach(u => {
-          const opt = document.createElement('option');
-          opt.value = u;
-          opt.textContent = u;
-          unitSelect.appendChild(opt);
-        });
-      } else {
-        unitSelect.disabled = true;
-      }
-    }
-
-    function switchMode(mode) {
-      currentMode = mode;
-      document.getElementById('tab-new').classList.toggle('active', mode === 'new');
-      document.getElementById('tab-edit').classList.toggle('active', mode === 'update');
-      const notice = document.getElementById('editNotice');
-      const btnText = document.getElementById('btnSubmitText');
-      const btnReload = document.getElementById('btnReloadData');
-
-      if (mode === 'update') {
-        notice.classList.remove('hidden');
-        btnText.textContent = 'Simpan Kemaskini Unit';
-        if (document.getElementById('unit').value) {
-          btnReload.classList.remove('hidden');
-          fetchExistingData();
-        }
-      } else {
-        notice.classList.add('hidden');
-        btnReload.classList.add('hidden');
-        btnText.textContent = 'Hantar Cadangan POL';
-        resetRows();
-      }
-    }
-
-    function handleUnitChange() {
-      if (document.getElementById('unit').value) {
-        fetchSavedUnitList();
-      }
-    }
-
-    function fetchSavedUnitList() {
-      const unit = (currentUser && currentUser.unit) ? currentUser.unit : '';
-      const yearFilter = getActiveYear();
-      const listContainer = document.getElementById('savedUnitListContainer');
-      const totalCountEl = document.getElementById('savedTotalCount');
-      const totalKosEl = document.getElementById('savedTotalKos');
-
-      if (!unit || !ALL_UNITS.includes(unit)) {
-        listContainer.innerHTML = '<p class="text-xs text-rose-600 text-center py-6 bg-white/50 rounded-2xl border border-dashed border-rose-300">Akaun anda tidak mempunyai Unit yang sah. Sila log keluar dan daftar semula dengan memilih Unit.</p>';
-        if (totalCountEl) totalCountEl.textContent = '0';
-        if (totalKosEl) totalKosEl.textContent = 'RM 0.00';
-        return;
-      }
-
-      listContainer.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">Memuatkan senarai program tersimpan...</p>';
-      fetch(`${GAS_API_URL}?action=getUnitData&unit=${encodeURIComponent(unit)}&t=${Date.now()}`)
-        .then(r => r.json())
-        .then(res => {
-          if (!res || !res.success) {
-            listContainer.innerHTML = `<p class="text-xs text-rose-600 text-center py-6">Ralat: ${escapeHtml(res ? res.error : 'Gagal memuat turun data')}</p>`;
-            return;
-          }
-          const items = sortByExecutionDate((res.items || []).filter(it => String(it.tahun || '2027') === String(yearFilter)));
-          currentSavedUnitItems = items;
-          const sumKos = items.reduce((acc, it) => acc + (parseFloat(it.kos) || 0), 0);
-
-          if (totalCountEl) totalCountEl.textContent = items.length;
-          if (totalKosEl) totalKosEl.textContent = 'RM ' + sumKos.toLocaleString('ms-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-          if (items.length === 0) {
-            listContainer.innerHTML = `<p class="text-xs text-slate-500 text-center py-6 bg-white/50 rounded-2xl border border-dashed border-slate-300">Belum ada program disimpan bagi ${escapeHtml(unit)} untuk tahun ${escapeHtml(yearFilter)}.</p>`;
-            return;
-          }
-
-          listContainer.innerHTML = items.map((it, idx) => {
-            const isApproved = it.statusPengesahan === 'Disahkan';
-            const cardStyle = isApproved
-              ? 'bg-emerald-50/95 border-emerald-300 text-emerald-950'
-              : 'bg-orange-50/95 border-orange-300 text-orange-950';
-            const badgeStyle = isApproved
-              ? 'bg-emerald-600 text-white'
-              : 'bg-orange-500 text-white';
-            const badgeText = isApproved ? 'Telah Disahkan' : 'Belum Disahkan';
-
-            return `
-              <div class="rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 ${cardStyle}">
-                <div>
-                  <div class="flex flex-wrap items-center gap-2 mb-1">
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${badgeStyle}">${badgeText}</span>
-                    <span class="text-[11px] font-semibold opacity-80">${escapeHtml(it.kategori)} &bull; Tahun ${escapeHtml(it.tahun || '2027')}</span>
-                  </div>
-                  <p class="text-sm font-extrabold">${idx + 1}. ${escapeHtml(it.namaAktiviti)}</p>
-                  <p class="text-xs opacity-80 mt-0.5">${escapeHtml(it.bulan)} (${escapeHtml(it.minggu || 'Minggu 1')}) &bull; <span class="font-semibold">${escapeHtml(it.lokasi || 'Dalaman')}</span></p>
-                </div>
-                <div class="text-left sm:text-right shrink-0">
-                  <p class="text-[10px] uppercase font-bold opacity-70">Anggaran Kos</p>
-                  <p class="text-sm font-extrabold">RM ${Number(it.kos || 0).toLocaleString('ms-MY', { minimumFractionDigits: 2 })}</p>
-                  ${isApproved
-                    ? `<p class="text-[11px] font-bold text-emerald-700 mt-0.5">Diluluskan: RM ${Number(it.kosDiluluskan || 0).toLocaleString('ms-MY', { minimumFractionDigits: 2 })}</p>`
-                    : `<div class="flex items-center justify-start sm:justify-end gap-1.5 mt-2">
-                         <button type="button" onclick="editSavedItem('${escapeHtml(it.id)}')" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-bold shadow-sm transition">Kemaskini</button>
-                         <button type="button" onclick="deleteSavedItem('${escapeHtml(it.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold shadow-sm transition">Padam</button>
-                       </div>`
-                  }
-                </div>
-              </div>
-            `;
-          }).join('');
-        })
-        .catch(err => {
-          listContainer.innerHTML = `<p class="text-xs text-rose-600 text-center py-6">Ralat sambungan: ${escapeHtml(err.message)}</p>`;
-        });
-    }
-
-    function editSavedItem(id) {
-      const item = currentSavedUnitItems.find(it => it.id === id);
-      if (!item) return;
-      editingRecordId = item.id;
-
-      const container = document.getElementById('rowsContainer');
-      container.innerHTML = '';
-      addRow(item);
-
-      document.getElementById('btnSubmitText').textContent = 'Simpan Kemaskini';
-      document.getElementById('btnCancelEdit').classList.remove('hidden');
-      document.getElementById('polForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      showToast('Anda sedang mengemaskini: ' + item.namaAktiviti, 'info');
-    }
-
-    function cancelEditItem() {
-      editingRecordId = '';
-      document.getElementById('btnSubmitText').textContent = 'Simpan Program';
-      document.getElementById('btnCancelEdit').classList.add('hidden');
-      resetRows();
-    }
-
-    function deleteSavedItem(id) {
-      const unit = (currentUser && currentUser.unit) ? currentUser.unit : '';
-      if (!unit || !id) return;
-
-      showLoading('Memadam rekod program...');
-      callApiPost({ action: 'deletePolItem', unit, id }, res => {
-        hideLoading();
-        if (!res || !res.success) {
-          showToast('Gagal memadam rekod: ' + (res ? res.error : ''), 'error');
-          return;
-        }
-        if (editingRecordId === id) {
-          cancelEditItem();
-        }
-        showToast('Rekod program berjaya dipadam.', 'success');
-        fetchSavedUnitList();
-      }, err => {
-        hideLoading();
-        showToast('Ralat menyambung ke API Google Sheets: ' + err.message, 'error');
-      });
-    }
-
-    function resetRows() {
-      const container = document.getElementById('rowsContainer');
-      if (container) container.innerHTML = '';
-      addRow();
-      updateSummary();
-    }
-
-    function addRow(data = null) {
-      const container = document.getElementById('rowsContainer');
-      if (!container) return;
-      const rowId = 'row_' + Math.random().toString(36).substr(2, 9);
-      const year = getActiveYear();
-      const months = getMonthsForYear(year);
-
-      const div = document.createElement('div');
-      div.id = rowId;
-      div.className = 'pol-row glass-card rounded-2xl p-4 animate-row relative border border-white/80';
-      div.dataset.recordId = (data && data.id) ? data.id : '';
-
-      const catOptions = CATEGORIES.map(c => `<option value="${c}" ${data && data.kategori === c ? 'selected' : ''}>${c}</option>`).join('');
-      const locOptions = LOCATIONS.map(l => `<option value="${l}" ${data && data.lokasi === l ? 'selected' : ''}>${l}</option>`).join('');
-      const monthOptions = months.map(m => `<option value="${m}" ${data && data.bulan === m ? 'selected' : ''}>${m}</option>`).join('');
-      const weekOptions = WEEKS.map(w => `<option value="${w}" ${data && data.minggu === w ? 'selected' : ''}>${w}</option>`).join('');
-      const formattedKos = data && data.kos !== undefined && data.kos !== '' ? formatCurrencyDisplay(data.kos) : '';
-
-      div.innerHTML = `
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-          <div class="md:col-span-3">
-            <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Kategori</label>
-            <select class="field-kategori glass-input w-full rounded-xl px-3 py-2.5 text-xs font-medium text-slate-900">
-              ${catOptions}
-            </select>
-          </div>
-
-          <div class="md:col-span-5">
-            <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Nama Aktiviti / Program *</label>
-            <input type="text" required value="${data ? escapeHtml(data.namaAktiviti) : ''}" placeholder="Contoh: Bengkel Pengurusan Dasar" class="field-nama glass-input w-full rounded-xl px-3 py-2.5 text-xs font-medium text-slate-900 placeholder:text-slate-400">
-          </div>
-
-          <div class="md:col-span-4">
-            <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Lokasi *</label>
-            <select class="field-lokasi glass-input w-full rounded-xl px-3 py-2.5 text-xs font-medium text-slate-900">
-              ${locOptions}
-            </select>
-          </div>
-
-          <div class="md:col-span-4">
-            <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Anggaran Kos (RM) *</label>
-            <input type="text" inputmode="decimal" required oninput="handleCurrencyInput(this)" onblur="finalizeCurrencyInput(this)" value="${formattedKos}" placeholder="Contoh: 10,000" class="field-kos glass-input w-full rounded-xl px-3 py-2.5 text-xs font-semibold text-blue-900 placeholder:text-slate-400">
-          </div>
-
-          <div class="md:col-span-4">
-            <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Bulan</label>
-            <select class="field-bulan glass-input w-full rounded-xl px-3 py-2.5 text-xs font-medium text-slate-900">
-              ${monthOptions}
-            </select>
-          </div>
-
-          <div class="md:col-span-4">
-            <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Minggu</label>
-            <select class="field-minggu glass-input w-full rounded-xl px-3 py-2.5 text-xs font-medium text-slate-900">
-              ${weekOptions}
-            </select>
-          </div>
-        </div>
-      `;
-
-      container.appendChild(div);
-      lucide.createIcons();
-      updateSummary();
-    }
-
-    function parseCurrencyValue(val) {
-      const cleaned = String(val || '').replace(/[^0-9.]/g, '');
-      return parseFloat(cleaned) || 0;
-    }
-
-    function formatCurrencyDisplay(num) {
-      const n = Number(num);
-      if (isNaN(n) || n === 0) return '';
-      return n.toLocaleString('en-US', { maximumFractionDigits: 2 });
-    }
-
-    function handleCurrencyInput(input) {
-      let raw = input.value.replace(/[^0-9.]/g, '');
-      const parts = raw.split('.');
-      if (parts.length > 2) {
-        raw = parts[0] + '.' + parts.slice(1).join('');
-      }
-      const [intPart, decPart] = raw.split('.');
-      const formattedInt = intPart ? Number(intPart).toLocaleString('en-US') : '';
-      input.value = decPart !== undefined ? `${formattedInt}.${decPart.slice(0, 2)}` : formattedInt;
-      updateSummary();
-    }
-
-    function finalizeCurrencyInput(input) {
-      if (!input.value.trim()) {
-        updateSummary();
-        return;
-      }
-      const num = parseCurrencyValue(input.value);
-      input.value = num.toLocaleString('en-US', { maximumFractionDigits: 2 });
-      updateSummary();
-    }
-
-    function removeRow(id) {
-      const rows = document.querySelectorAll('.pol-row');
-      if (rows.length <= 1) return;
-      const el = document.getElementById(id);
-      if (el) el.remove();
-      updateSummary();
-    }
-
-    function updateSummary() {
-      const rows = document.querySelectorAll('.pol-row');
-      let total = 0;
-      rows.forEach(row => {
-        const kosInput = row.querySelector('.field-kos');
-        if (kosInput) total += parseCurrencyValue(kosInput.value);
-      });
-      const countEl = document.getElementById('summaryCount');
-      const totalEl = document.getElementById('summaryTotal');
-      if (countEl) countEl.textContent = rows.length;
-      if (totalEl) totalEl.textContent = 'RM ' + total.toLocaleString('ms-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    function handleSubmit(e) {
-      e.preventDefault();
-      const unit = (currentUser && currentUser.unit) ? currentUser.unit : '';
-      const seksyen = getSectionByUnit(unit);
-      const namaPengisi = (currentUser && currentUser.nama) ? currentUser.nama : '';
-      const tahun = getActiveYear();
-
-      if (!unit || !ALL_UNITS.includes(unit)) {
-        showToast('Akaun anda tidak mempunyai Unit yang sah.', 'error');
-        return;
-      }
-
-      const items = [];
-      document.querySelectorAll('.pol-row').forEach(row => {
-        items.push({
-          id: row.dataset.recordId || '',
-          kategori: row.querySelector('.field-kategori').value,
-          namaAktiviti: row.querySelector('.field-nama').value.trim(),
-          lokasi: row.querySelector('.field-lokasi').value,
-          kos: parseCurrencyValue(row.querySelector('.field-kos').value),
-          bulan: row.querySelector('.field-bulan').value,
-          minggu: row.querySelector('.field-minggu').value,
-          tahun: tahun,
-          statusPengesahan: 'Belum Disahkan',
-          kosDiluluskan: 0
-        });
-      });
-
-      if (items.length === 0 || !items[0].namaAktiviti) {
-        showToast('Sila isi Nama Aktiviti / Program.', 'error');
-        return;
-      }
-
-      if (editingRecordId) {
-        const firstItem = items[0];
-        showLoading('Menyimpan kemaskini program...');
-        callApiPost({
-          action: 'updatePolItem',
-          unit,
-          id: editingRecordId,
-          kategori: firstItem.kategori,
-          namaAktiviti: firstItem.namaAktiviti,
-          lokasi: firstItem.lokasi,
-          kos: firstItem.kos,
-          bulan: firstItem.bulan,
-          minggu: firstItem.minggu
-        }, res => {
-          hideLoading();
-          if (!res || !res.success) {
-            showToast('Gagal mengemaskini data: ' + (res ? res.error : ''), 'error');
-            return;
-          }
-          cancelEditItem();
-          fetchSavedUnitList();
-          showToast('Program berjaya dikemaskini!', 'success');
-        }, err => {
-          hideLoading();
-          showToast('Ralat menyambung ke API Google Sheets: ' + err.message, 'error');
-        });
-        return;
-      }
-
-      showLoading('Maklumat yang dihantar sedang disimpan.');
-      callApiPost({ seksyen, unit, namaPengisi, mode: 'new', items }, res => {
-        hideLoading();
-        if (!res || !res.success) {
-          showToast('Gagal menyimpan data: ' + (res ? res.error : ''), 'error');
-          return;
-        }
-        lastSavedResponse = res;
-        resetRows();
-        fetchSavedUnitList();
-        showToast(`${res.savedItems.length} program berjaya disimpan!`, 'success');
-      }, err => {
-        hideLoading();
-        showToast('Ralat menyambung ke API Google Sheets: ' + err.message, 'error');
-      });
-    }
-
-    // =========================================================================
-    // MODUL 2: PEMANTAUAN POL DILULUSKAN (DIKUNCI KEPADA UNIT AKAUN)
-    // =========================================================================
-    function renderMonitoringList() {
-      const container = document.getElementById('monitoringContainer');
-      if (!adminOverviewData || !adminOverviewData.allItems) {
-        container.innerHTML = '<p class="text-sm text-slate-500 text-center py-8">Tiada data ditemui.</p>';
-        return;
-      }
-      const userUnit = (currentUser && currentUser.unit) ? currentUser.unit : '';
-      const approved = sortByExecutionDate(adminOverviewData.allItems.filter(it =>
-        it.statusPengesahan === 'Disahkan' && it.unit === userUnit
-      ));
-
-      if (approved.length === 0) {
-        container.innerHTML = `<p class="text-sm text-slate-500 text-center py-8">Tiada program berstatus Disahkan bagi ${escapeHtml(userUnit || 'unit anda')} buat masa ini.</p>`;
-        return;
-      }
-
-      const totalDiluluskan = approved.reduce((sum, it) => sum + (parseFloat(it.kosDiluluskan) || 0), 0);
-      const totalKosSebenar = approved.reduce((sum, it) => sum + (parseFloat(it.kosSebenar) || 0), 0);
-
-      const cardsHtml = approved.map(it => {
-        const isDone = it.status === 'Selesai';
-        const statusValue = (it.status && STATUS_LIST.includes(it.status)) ? it.status : '';
-        return `
-        <div class="glass-card rounded-2xl p-4 border ${isDone ? 'bg-emerald-50/95 border-emerald-400' : 'border-emerald-200/80'} space-y-3">
-          <div class="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold">${escapeHtml(it.unit)}</span>
-              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold ml-1">Diluluskan: RM ${Number(it.kosDiluluskan || 0).toLocaleString('ms-MY', { minimumFractionDigits: 2 })}</span>
-              ${isDone ? '<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold ml-1">Selesai</span>' : ''}
-              <h3 class="text-sm font-extrabold text-slate-900 mt-1.5">${escapeHtml(it.namaAktiviti)}</h3>
-              <p class="text-xs text-slate-600">${escapeHtml(it.bulan)} (${escapeHtml(it.minggu)}) &bull; ${escapeHtml(it.kategori)}</p>
-            </div>
-            <div class="text-left sm:text-right">
-              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 border border-slate-200 text-[10px] font-semibold text-slate-600">
-                Progres disimpan pada: <strong class="text-slate-900">${escapeHtml(it.tarikh || '-')}</strong>
-              </span>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
-            <div>
-              <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Status Program</label>
-              <select id="mon_status_${it.id}" class="glass-input w-full rounded-xl px-3 py-2 text-xs font-medium">
-                <option value="" ${statusValue === '' ? 'selected' : ''}>-- Pilih Status --</option>
-                ${STATUS_LIST.map(s => `<option value="${s}" ${statusValue === s ? 'selected' : ''}>${s}</option>`).join('')}
-              </select>
-            </div>
-            <div>
-              <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Kos Sebenar (RM)</label>
-              <input type="number" step="0.01" id="mon_kos_${it.id}" value="${it.kosSebenar || 0}" class="glass-input w-full rounded-xl px-3 py-2 text-xs font-semibold">
-            </div>
-            <div>
-              <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Bulan Sebenar</label>
-              <input type="text" id="mon_bulan_${it.id}" value="${escapeHtml(it.bulanSebenar || '')}" placeholder="Contoh: Mac 2027" class="glass-input w-full rounded-xl px-3 py-2 text-xs">
-            </div>
-            <div>
-              <button type="button" onclick="saveMonitoringUpdate('${escapeHtml(it.unit)}', '${escapeHtml(it.id)}')" class="w-full py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition">
-                Simpan Progress
-              </button>
-            </div>
-          </div>
-          <div>
-            <textarea id="mon_catatan_${it.id}" rows="3" placeholder="Catatan kemajuan terkini... (Tekan Enter untuk baris baharu)" class="glass-input w-full rounded-xl px-3 py-2 text-xs leading-relaxed resize-y whitespace-pre-wrap">${escapeHtml(it.catatan || '')}</textarea>
-          </div>
-        </div>
-      `;
-      }).join('');
-
-      const summaryHtml = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-          <div class="rounded-2xl bg-slate-900 text-white p-4 flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Jumlah Kos Diluluskan</span>
-            <span class="text-lg font-extrabold">RM ${totalDiluluskan.toLocaleString('ms-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-          </div>
-          <div class="rounded-2xl bg-emerald-600 text-white p-4 flex items-center justify-between shadow-lg shadow-emerald-600/20">
-            <span class="text-xs font-bold uppercase tracking-wider text-emerald-100">Jumlah Kos Sebenar Dibelanjakan</span>
-            <span class="text-lg font-extrabold">RM ${totalKosSebenar.toLocaleString('ms-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-          </div>
-        </div>
-      `;
-
-      container.innerHTML = cardsHtml + summaryHtml;
-    }
-
-    function saveMonitoringUpdate(unit, id) {
-      const statusVal = document.getElementById(`mon_status_${id}`).value;
-      if (!statusVal) {
-        showToast('Sila pilih Status Program terlebih dahulu.', 'error');
-        return;
-      }
-      const payload = {
-        action: 'updateMonitoringItem',
-        unit,
-        id,
-        status: statusVal,
-        kosSebenar: document.getElementById(`mon_kos_${id}`).value,
-        bulanSebenar: document.getElementById(`mon_bulan_${id}`).value,
-        catatan: document.getElementById(`mon_catatan_${id}`).value
-      };
-      showLoading('Mengemaskini kemajuan program...');
-      callApiPost(payload, res => {
-        hideLoading();
-        if (!res || !res.success) {
-          showToast('Gagal mengemaskini: ' + (res ? res.error : ''), 'error');
-          return;
-        }
-        showToast('Kemajuan program berjaya dikemaskini!', 'success');
-        loadOverviewData(() => renderMonitoringList());
-      }, err => {
-        hideLoading();
-        showToast('Ralat: ' + err.message, 'error');
-      });
-    }
-
-    function handleReportUpload(input, unit, id) {
-      const file = input && input.files && input.files[0];
-      if (!file) return;
-      if (file.size > 8 * 1024 * 1024) {
-        showToast('Saiz fail melebihi had 8MB. Sila mampatkan PDF terlebih dahulu.', 'error');
-        input.value = '';
-        return;
-      }
-      showLoading('Memuat naik laporan ke Google Drive...');
-      const reader = new FileReader();
-      reader.onload = function(evt) {
-        const resultStr = String(evt.target.result || '');
-        const base64Data = resultStr.includes(',') ? resultStr.split(',')[1] : resultStr;
-        callApiPost({
-          action: 'uploadProgramReport',
-          unit,
-          id,
-          fileName: file.name,
-          mimeType: file.type || 'application/pdf',
-          base64Data
-        }, res => {
-          hideLoading();
-          input.value = '';
-          if (!res || !res.success) {
-            showToast('Gagal memuat naik laporan: ' + (res ? res.error : ''), 'error');
-            return;
-          }
-          showToast('Laporan berjaya dihantar ke Google Drive!', 'success');
-          loadOverviewData(() => renderMonitoringList());
-        }, err => {
-          hideLoading();
-          input.value = '';
-          showToast('Ralat memuat naik: ' + err.message, 'error');
-        });
-      };
-      reader.onerror = function() {
-        hideLoading();
-        input.value = '';
-        showToast('Gagal membaca fail laporan.', 'error');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    // =========================================================================
-    // MODUL 3: TAKWIM POL BKPP BERSEPADU
-    // =========================================================================
-    function renderTakwim() {
-      const container = document.getElementById('takwimContainer');
-      if (!adminOverviewData || !adminOverviewData.allItems) {
-        container.innerHTML = '<p class="col-span-full text-sm text-slate-500 text-center py-8">Tiada data ditemui.</p>';
-        return;
-      }
-      const yearFilter = document.getElementById('takwimYearFilter').value;
-      const approved = adminOverviewData.allItems.filter(it =>
-        it.statusPengesahan === 'Disahkan' && (yearFilter === 'ALL' || String(it.tahun || '2027') === yearFilter)
-      );
-
-      // Legenda warna unit
-      const legendHtml = `
-        <div class="col-span-full flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-white/80 border border-slate-200 mb-1">
-          <span class="text-[11px] font-extrabold text-slate-700 mr-1">Petunjuk Warna Unit:</span>
-          ${ALL_UNITS.map(u => {
-            const c = UNIT_COLORS[u] || { dot: 'bg-slate-500' };
-            return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-[10px] font-bold text-slate-800"><span class="w-2.5 h-2.5 rounded-full ${c.dot}"></span>${u}</span>`;
-          }).join('')}
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-[10px] font-bold text-emerald-900 ml-auto">Shading Hijau = Selesai</span>
-        </div>
-      `;
-
-      // Papar kesemua 12 bulan (Januari - Disember)
-      const monthsHtml = MONTH_NAMES.map(monthName => {
-        const list = sortByExecutionDate(approved.filter(it => String(it.bulan || '').trim().startsWith(monthName)));
-        const weekCounts = {};
-        list.forEach(it => { weekCounts[it.minggu] = (weekCounts[it.minggu] || 0) + 1; });
-
-        return `
-          <div class="glass-card rounded-2xl overflow-hidden border border-indigo-200/90 flex flex-col">
-            <h3 class="text-sm font-extrabold text-white bg-gradient-to-r from-indigo-700 to-blue-700 px-4 py-2.5 flex items-center justify-between shadow-sm">
-              <span>${escapeHtml(monthName)}${yearFilter !== 'ALL' ? ' ' + escapeHtml(yearFilter) : ''}</span>
-              <span class="px-2 py-0.5 rounded-full ${list.length > 0 ? 'bg-white/25 text-white' : 'bg-white/15 text-indigo-100'} text-[10px] font-bold">${list.length} program</span>
-            </h3>
-            <div class="p-3.5 space-y-2 flex-1">
-              ${list.length === 0
-                ? '<p class="text-[11px] text-slate-400 italic py-4 text-center">Tiada program dijadualkan</p>'
-                : list.map(it => {
-                    const overlap = weekCounts[it.minggu] > 1;
-                    const isDone = it.status === 'Selesai';
-                    const uColor = UNIT_COLORS[it.unit] || { border: 'border-l-4 border-l-slate-400', badge: 'bg-slate-100 text-slate-800' };
-                    return `
-                      <div class="p-2.5 rounded-xl border ${isDone ? 'bg-emerald-100/90 border-emerald-400' : 'bg-white/95 border-slate-200'} ${uColor.border}">
-                        <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
-                          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${uColor.badge}">${escapeHtml(it.unit)}</span>
-                          <span class="text-[10px] font-semibold text-slate-600">${escapeHtml(it.minggu)}</span>
-                        </div>
-                        <p class="text-xs font-semibold text-slate-900 leading-snug">${escapeHtml(it.namaAktiviti)}</p>
-                        <div class="flex flex-wrap items-center gap-1 mt-1.5">
-                          ${isDone ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">Selesai</span>' : ''}
-                          ${overlap ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Bertindan</span>' : ''}
-                        </div>
-                      </div>
-                    `;
-                  }).join('')}
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      container.innerHTML = legendHtml + monthsHtml;
-    }
-
-    // =========================================================================
-    // PANEL SUPER ADMIN
-    // =========================================================================
-    function openAdminModal() {
-      document.getElementById('adminPasswordInput').value = '';
-      document.getElementById('adminLoginError').classList.add('hidden');
-      const m = document.getElementById('adminLoginModal');
-      m.classList.remove('hidden'); m.classList.add('flex');
-      lucide.createIcons();
-    }
-
-    function closeAdminLoginModal() {
-      const m = document.getElementById('adminLoginModal');
-      m.classList.add('hidden'); m.classList.remove('flex');
-    }
-
-    function verifyAdminPassword(e) {
-      e.preventDefault();
-      if (document.getElementById('adminPasswordInput').value === ADMIN_PASSWORD) {
-        closeAdminLoginModal();
-        document.getElementById('authSection').classList.add('hidden');
-        document.getElementById('portalSection').classList.add('hidden');
-        document.getElementById('adminSection').classList.remove('hidden');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        lucide.createIcons();
-        fetchModuleSettings();
-        fetchAdminOverview();
-      } else {
-        document.getElementById('adminLoginError').classList.remove('hidden');
-      }
-    }
-
-    function closeAdminModal() {
-      document.getElementById('adminSection').classList.add('hidden');
-      if (currentUser && currentUser.emel) {
-        document.getElementById('portalSection').classList.remove('hidden');
-      } else {
-        document.getElementById('authSection').classList.remove('hidden');
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function fetchAdminOverview() {
-      const tbody = document.getElementById('adminTableBody');
-      tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-500">Sedang memuat turun data semua unit...</td></tr>';
-      loadOverviewData(() => {
-        renderAdminDashboardCharts();
-        renderAdminSummary();
-        renderAdminTable();
-      });
-    }
-
     function renderAdminDashboardCharts() {
       if (!adminOverviewData || !adminOverviewData.allItems) return;
       const items = adminOverviewData.allItems;
